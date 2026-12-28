@@ -116,25 +116,35 @@ export default async function HomePage({
       <main>
         {/* HERO */}
         <section className="relative overflow-hidden">
+          {/* Foto de fondo a todo el ancho: se desvanece hacia la izquierda (donde está el texto) */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 [animation:parallax_1s_linear_both] [animation-timeline:scroll()]">
+            <img
+              src="/demo/hero.jpg"
+              alt=""
+              className="h-full w-full object-cover opacity-40 blur-sm"
+              loading="eager"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-paper via-paper/60 to-transparent" />
+          </div>
           {/* Ambient glows */}
           <div aria-hidden className="pointer-events-none absolute -top-40 right-[-120px] h-[520px] w-[520px] rounded-full bg-accent/15 blur-3xl" />
           <div aria-hidden className="pointer-events-none absolute top-40 -left-40 h-[420px] w-[420px] rounded-full bg-gold-soft/60 blur-3xl" />
 
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 lg:grid-cols-[1.05fr_.95fr] lg:pb-24 lg:pt-20">
-            <div className="relative">
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 lg:grid-cols-[1.05fr_.95fr] lg:pb-24 lg:pt-20">
+            <div className="relative z-10">
               <span className="inline-flex items-center gap-2 rounded-full border border-line bg-card/80 px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-accent backdrop-blur">
                 <MessageCircle className="h-3.5 w-3.5" aria-hidden />
                 Para negocios que ya venden por WhatsApp
               </span>
-              <h1 className="mt-6 font-display text-[44px] leading-[1.02] tracking-[-0.04em] text-ink sm:text-6xl lg:text-[72px]">
+              <h1 className="mt-6 font-display text-[44px] leading-[1.02] tracking-[-0.04em] text-ink drop-shadow-sm sm:text-6xl lg:text-[72px]">
                 Tu menú digital,
                 <br />
-                <span className="bg-gradient-to-r from-accent to-[#F2542D] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-accent to-brand bg-clip-text text-transparent">
                   listo para compartir
                 </span>{' '}
                 por WhatsApp.
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2">
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2 drop-shadow-sm">
                 Arma tu carta con fotos y precios, comparte un link y un QR, y recibe pedidos ordenados por WhatsApp. Sin página web, sin comisiones por venta y sin complicaciones.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -160,23 +170,9 @@ export default async function HomePage({
             </div>
 
             {/* Teléfono flotante */}
-            <div className="relative mx-auto w-full max-w-[420px] [perspective:1200px] [animation:parallax_1s_linear_both] [animation-timeline:scroll()]">
-              {/* Fondo suave con foto de comida (sin copyright: imagen propia del demo) */}
-              <div
-                aria-hidden
-                className="absolute -inset-6 overflow-hidden rounded-[56px] opacity-60"
-              >
-                <img
-                  src="/demo/hero.jpg"
-                  alt=""
-                  className="h-full w-full scale-110 object-cover blur-xl"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-tr from-paper via-paper/70 to-transparent" />
-              </div>
-
+            <div className="relative z-10 mx-auto w-full max-w-[420px] [perspective:1200px]">
               {/* Teléfono realista */}
-              <div className="relative left-[2%] top-[30px] w-[292px] rotate-[-3deg] rounded-[52px] bg-gradient-to-b from-[#2a2a2e] via-[#1a1a1e] to-[#0e0e12] p-[10px] shadow-[0_50px_90px_-20px_rgba(20,10,5,0.45),inset_0_0_0_1px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] [animation:float_6s_ease-in-out_infinite]">
+              <div className="relative left-0 top-0 w-[292px] rotate-[-1deg] rounded-[52px] bg-gradient-to-b from-[#2a2a2e] via-[#1a1a1e] to-[#0e0e12] p-[10px] shadow-[0_50px_90px_-20px_rgba(20,10,5,0.45),inset_0_0_0_1px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] [animation:float_6s_ease-in-out_infinite]">
                 {/* Botón lateral */}
                 <span aria-hidden className="absolute -left-[3px] top-[110px] h-12 w-[3px] rounded-l-md bg-[#3a3a3e]" />
                 <span aria-hidden className="absolute -right-[3px] top-[90px] h-16 w-[3px] rounded-r-md bg-[#3a3a3e]" />
@@ -212,7 +208,6 @@ export default async function HomePage({
             </div>
           </div>
         </section>
-
         {/* Divisor ondulado */}
         <div aria-hidden className="relative h-12 -mb-1 overflow-hidden">
           <svg className="absolute inset-x-0 top-0 h-full w-full" viewBox="0 0 1440 48" preserveAspectRatio="none" fill="none">
@@ -223,8 +218,8 @@ export default async function HomePage({
         {/* CÓMO FUNCIONA */}
         <section id="como-funciona" className="relative scroll-mt-24 overflow-hidden border-y border-line bg-card/60">
           <div aria-hidden className="pointer-events-none absolute inset-0">
-            <img src="/demo/burgers.jpg" alt="" className="h-full w-full object-cover opacity-[0.07] blur-2xl" loading="lazy" />
-            <div className="absolute inset-0 bg-gradient-to-b from-card/90 via-card/70 to-card/90" />
+            <img src="/demo/burgers.jpg" alt="" className="h-full w-full object-cover opacity-20 blur-md" loading="lazy" />
+            <div className="absolute inset-0 bg-gradient-to-r from-card via-card/85 to-card/40" />
           </div>
           <div className="mx-auto max-w-6xl px-5 py-16 lg:py-20">
             <div className="max-w-2xl">
@@ -256,8 +251,8 @@ export default async function HomePage({
         {/* FUNCIONES */}
         <section id="funciones" className="relative scroll-mt-24 overflow-hidden">
           <div aria-hidden className="pointer-events-none absolute inset-0">
-            <img src="/demo/pizza.jpg" alt="" className="h-full w-full object-cover opacity-[0.06] blur-3xl" loading="lazy" />
-            <div className="absolute inset-0 bg-gradient-to-b from-paper via-paper/80 to-paper" />
+            <img src="/demo/pizza.jpg" alt="" className="h-full w-full object-cover opacity-15 blur-md" loading="lazy" />
+            <div className="absolute inset-0 bg-gradient-to-l from-paper via-paper/85 to-paper/40" />
           </div>
           <div className="mx-auto max-w-6xl px-5 py-16 lg:py-24">
             <div className="grid items-end gap-6 lg:grid-cols-[1fr_.8fr]">
@@ -323,8 +318,8 @@ export default async function HomePage({
         {/* PLANES */}
         <section id="planes" className="relative scroll-mt-24 overflow-hidden border-y border-line bg-card/60">
           <div aria-hidden className="pointer-events-none absolute inset-0">
-            <img src="/demo/cocktails.jpg" alt="" className="h-full w-full object-cover opacity-[0.05] blur-3xl" loading="lazy" />
-            <div className="absolute inset-0 bg-gradient-to-b from-card/95 via-card/80 to-card/95" />
+            <img src="/demo/cocktails.jpg" alt="" className="h-full w-full object-cover opacity-20 blur-md" loading="lazy" />
+            <div className="absolute inset-0 bg-gradient-to-r from-card via-card/80 to-card/40" />
           </div>
           <div className="mx-auto max-w-6xl px-5 py-16 lg:py-24">
             <div className="mx-auto max-w-2xl text-center">

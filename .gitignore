@@ -22,6 +22,9 @@ public/fallback-*.js
 .env.production
 .env.vercel
 
+# panel admin local (contiene service role key, NO commitear)
+qbite-admin.html
+
 # datos locales / demo / tests
 .data/
 coverage/

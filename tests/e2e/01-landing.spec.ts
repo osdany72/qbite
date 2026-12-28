@@ -12,11 +12,11 @@ test.describe('Landing pública', () => {
     // Capturas reales (no placeholders): ambas imágenes cargan correctamente.
     const heroImg = page.locator('img[src="/screenshots/menu-demo-mobile.png"]');
     const dashImg = page.locator('img[src="/screenshots/dashboard-desktop.png"]');
-    await heroImg.scrollIntoViewIfNeeded();
+    await heroImg.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await expect
       .poll(() => heroImg.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), { timeout: 15_000 })
       .toBe(true);
-    await dashImg.scrollIntoViewIfNeeded();
+    await dashImg.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await expect
       .poll(() => dashImg.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), { timeout: 15_000 })
       .toBe(true);
