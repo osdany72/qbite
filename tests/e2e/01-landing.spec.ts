@@ -10,7 +10,7 @@ test.describe('Landing pública', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Tu menú digital');
 
     // Capturas reales (no placeholders): ambas imágenes cargan correctamente.
-    const heroImg = page.locator('img[src="/screenshots/menu-demo-mobile.png"]');
+    const heroImg = page.locator('img[data-testid="hero-phone-main"]');
     const dashImg = page.locator('img[src="/screenshots/dashboard-desktop.png"]');
     await heroImg.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await expect

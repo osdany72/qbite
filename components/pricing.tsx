@@ -172,7 +172,7 @@ export function PricingCards({
                   {isCurrent ? 'Ir a mi panel' : 'Empezar gratis'}
                 </Link>
               ) : (
-                <Link href={isCurrent && plan === 'premium' ? '/dashboard/plan' : next} className={cn('mt-7 w-full', plan === 'premium' ? 'bg-gradient-to-r from-gold to-[#c9a03c] text-[#1f1810] hover:brightness-110 shadow-lg shadow-gold/20' : featured ? 'btn-primary' : 'btn-secondary')}>
+                <Link href={isCurrent && plan === 'premium' ? '/dashboard/plan' : next} className={cn('mt-7 w-full btn', plan === 'premium' ? 'bg-gradient-to-r from-gold to-[#c9a03c] text-[#1f1810] hover:brightness-110 shadow-lg shadow-gold/20' : featured ? 'btn-primary' : 'btn-secondary')}>
                   {isCurrent ? 'Renovar o cambiar' : `Elegir ${plan === 'normal' ? 'Normal' : 'Premium'}`}
                 </Link>
               )}
