@@ -13,7 +13,9 @@ export const dynamic = 'force-dynamic';
 async function handle(req: NextRequest) {
   const url = new URL(req.url);
   const headerName = (process.env.ALLPAYS_SIGNATURE_HEADER || 'X-AllPays-Signature').toLowerCase();
+  const timestampHeader = (process.env.ALLPAYS_TIMESTAMP_HEADER || 'X-AllPays-Timestamp').toLowerCase();
   const signature = req.headers.get(headerName) ?? req.headers.get('x-allpays-signature');
+  const timestamp = req.headers.get(timestampHeader) ?? req.headers.get('x-allpays-timestamp');
   let rawBody = '';
   let params = url.searchParams;
 
@@ -33,6 +35,7 @@ async function handle(req: NextRequest) {
       rawQuery: url.search ? url.search.slice(1) : '',
       rawBody,
       signature,
+      timestamp,
     });
     return NextResponse.json(result.body, { status: result.status });
   } catch (err) {

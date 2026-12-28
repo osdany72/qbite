@@ -11,6 +11,13 @@ import type { DataStore } from './store';
 import type { PaymentRequest, PaymentTransaction, Plan, Billing } from './types';
 import { computeNewExpiry } from './plans';
 
+export function canonicalQueryString(params: URLSearchParams): string {
+  const entries = [...params.entries()]
+    .map(([key, value]) => [encodeURIComponent(key), encodeURIComponent(value)] as [string, string])
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return entries.map(([key, value]) => `${key}=${value}`).join('&');
+}
+
 const PAYMENT_ID_KEYS = ['payment_id', 'paymentId'];
 const HASH_KEYS = ['pay_request_hash', 'payRequestHash', 'request_hash', 'hash'];
 const TXID_KEYS = ['txid', 'transaction_id', 'transactionId', 'provider_txid', 'id_transaccion', 'transaccion'];
@@ -129,6 +136,8 @@ export interface WebhookProcessInput {
   rawQuery?: string;
   rawBody?: string;
   signature: string | null;
+  /** Cabecera X-AllPays-Timestamp (documentada por AllPays) para verificar la firma. */
+  timestamp?: string | null;
   now?: Date;
   log?: (msg: string, data?: unknown) => void;
 }
@@ -154,6 +163,7 @@ export async function processAllPaysWebhook(
   const now = input.now ?? new Date();
   const rawBody = input.rawBody ?? '';
   const rawQuery = input.rawQuery ?? params.toString();
+  const timestamp = input.timestamp ?? null;
 
   const paymentId = firstParam(params, PAYMENT_ID_KEYS);
   if (!paymentId) return { status: 400, body: { ok: false, error: 'missing_payment_id' } };
@@ -166,6 +176,10 @@ export async function processAllPaysWebhook(
   }
 
   const payloads = payloadsForMode(signatureMode(), rawBody, params, rawQuery);
+  if (timestamp) {
+    // Firma documentada por AllPays: timestamp + "\\n" + query canónica (parámetros ordenados y codificados).
+    payloads.push(`${timestamp}\\n${canonicalQueryString(params)}`);
+  }
   if (!verifyAllPaysSignature({ secret, signature: input.signature, payloads })) {
     log('[allpays] firma inválida', { paymentId });
     return { status: 401, body: { ok: false, error: 'invalid_signature' } };
