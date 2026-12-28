@@ -164,12 +164,12 @@ export default async function HomePage({
               {/* Fondo suave con foto de comida (sin copyright: imagen propia del demo) */}
               <div
                 aria-hidden
-                className="absolute -inset-6 -z-10 overflow-hidden rounded-[56px]"
+                className="absolute -inset-6 overflow-hidden rounded-[56px] opacity-60"
               >
                 <img
                   src="/demo/hero.jpg"
                   alt=""
-                  className="h-full w-full scale-110 object-cover opacity-25 blur-2xl"
+                  className="h-full w-full scale-110 object-cover blur-xl"
                   loading="lazy"
                 />
                 <div className="absolute inset-0 bg-gradient-to-tr from-paper via-paper/70 to-transparent" />
@@ -221,7 +221,11 @@ export default async function HomePage({
         </div>
 
         {/* CÓMO FUNCIONA */}
-        <section id="como-funciona" className="scroll-mt-24 border-y border-line bg-card/60">
+        <section id="como-funciona" className="relative scroll-mt-24 overflow-hidden border-y border-line bg-card/60">
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <img src="/demo/burgers.jpg" alt="" className="h-full w-full object-cover opacity-[0.07] blur-2xl" loading="lazy" />
+            <div className="absolute inset-0 bg-gradient-to-b from-card/90 via-card/70 to-card/90" />
+          </div>
           <div className="mx-auto max-w-6xl px-5 py-16 lg:py-20">
             <div className="max-w-2xl">
               <p className="section-label">Cómo funciona</p>
@@ -250,7 +254,11 @@ export default async function HomePage({
         </section>
 
         {/* FUNCIONES */}
-        <section id="funciones" className="scroll-mt-24">
+        <section id="funciones" className="relative scroll-mt-24 overflow-hidden">
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <img src="/demo/pizza.jpg" alt="" className="h-full w-full object-cover opacity-[0.06] blur-3xl" loading="lazy" />
+            <div className="absolute inset-0 bg-gradient-to-b from-paper via-paper/80 to-paper" />
+          </div>
           <div className="mx-auto max-w-6xl px-5 py-16 lg:py-24">
             <div className="grid items-end gap-6 lg:grid-cols-[1fr_.8fr]">
               <div>
@@ -312,40 +320,12 @@ export default async function HomePage({
           </div>
         </section>
 
-        {/* GALERÍA DE PLATOS */}
-        <section className="mx-auto max-w-6xl px-5 py-14">
-          <div className="flex items-end justify-between gap-6">
-            <div>
-              <p className="section-label">Hecho para negocios de comida</p>
-              <h2 className="mt-3 font-display text-4xl tracking-[-0.03em] text-ink lg:text-5xl">
-                Tu carta, con la presencia que merece.
-              </h2>
-            </div>
-            <p className="hidden max-w-sm text-ink-2 sm:block">
-              Fotos reales de platos, zonas de entrega y un menú que se ve bien en cualquier móvil.
-            </p>
-          </div>
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {['burgers', 'pizza', 'tacos', 'pasta', 'desserts', 'coffee', 'juices', 'chicken', 'salads', 'empanadas', 'cocktails', 'breakfast'].map((name, i) => (
-              <div
-                key={name}
-                className="group relative aspect-square overflow-hidden rounded-2xl border border-line bg-sand shadow-sm transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg"
-                style={{ transform: `rotate(${(i % 3) - 1}deg)` }}
-              >
-                <img
-                  src={`/demo/${name}.jpg`}
-                  alt=""
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/40 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-              </div>
-            ))}
-          </div>
-        </section>
-
         {/* PLANES */}
-        <section id="planes" className="scroll-mt-24 border-y border-line bg-card/60">
+        <section id="planes" className="relative scroll-mt-24 overflow-hidden border-y border-line bg-card/60">
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <img src="/demo/cocktails.jpg" alt="" className="h-full w-full object-cover opacity-[0.05] blur-3xl" loading="lazy" />
+            <div className="absolute inset-0 bg-gradient-to-b from-card/95 via-card/80 to-card/95" />
+          </div>
           <div className="mx-auto max-w-6xl px-5 py-16 lg:py-24">
             <div className="mx-auto max-w-2xl text-center">
               <p className="section-label">Planes y precios</p>

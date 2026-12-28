@@ -113,21 +113,33 @@ export function PricingCards({
             <div
               key={plan}
               className={cn(
-                'relative flex flex-col rounded-[26px] border bg-card p-6',
-                featured ? 'border-brand shadow-soft' : 'border-line'
+                'relative flex flex-col rounded-[26px] border p-6 transition-all duration-300',
+                plan === 'premium'
+                  ? 'border-gold bg-gradient-to-b from-[#1f1810] to-[#0f0b06] text-paper shadow-[0_20px_60px_-12px_rgba(201,160,60,0.35)] ring-1 ring-gold/40'
+                  : featured
+                    ? 'border-brand bg-card shadow-soft'
+                    : 'border-line bg-card'
               )}
               data-testid={`plan-card-${plan}`}
             >
+              {plan === 'premium' && (
+                <span aria-hidden className="pointer-events-none absolute -inset-px rounded-[26px] bg-gradient-to-br from-gold/20 via-transparent to-transparent opacity-60" />
+              )}
               {featured && (
                 <span className="absolute -top-3 left-6 rounded-full bg-brand px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-brand-fg">
                   Recomendado
                 </span>
               )}
+              {plan === 'premium' && (
+                <span className="absolute -top-3 right-6 rounded-full bg-gradient-to-r from-gold to-[#c9a03c] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[#1f1810] shadow-lg">
+                  Premium
+                </span>
+              )}
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display text-2xl text-ink">{plan === 'free' ? 'Free' : plan === 'normal' ? 'Normal' : 'Premium'}</h3>
+                <h3 className={cn('font-display text-2xl', plan === 'premium' ? 'text-paper' : 'text-ink')}>{plan === 'free' ? 'Free' : plan === 'normal' ? 'Normal' : 'Premium'}</h3>
                 {isCurrent && <span className="chip bg-green-soft text-green-dark">Tu plan</span>}
               </div>
-              <p className="mt-1 min-h-[42px] text-sm leading-relaxed text-muted">
+              <p className={cn('mt-1 min-h-[42px] text-sm leading-relaxed', plan === 'premium' ? 'text-paper/70' : 'text-muted')}>
                 {plan === 'free'
                   ? 'Para probar y publicar tu primera carta.'
                   : plan === 'normal'
@@ -135,16 +147,16 @@ export function PricingCards({
                     : 'Para negocios con varias sucursales y más pedidos.'}
               </p>
               <div className="mt-5 flex items-baseline gap-2">
-                <span className="font-display text-[44px] leading-none tracking-tight text-ink" data-testid={`price-${plan}`}>
+                <span className={cn('font-display text-[44px] leading-none tracking-tight', plan === 'premium' ? 'text-paper' : 'text-ink')} data-testid={`price-${plan}`}>
                   ${price}
                 </span>
-                <span className="text-sm font-semibold text-muted">{period}</span>
+                <span className={cn('text-sm font-semibold', plan === 'premium' ? 'text-paper/70' : 'text-muted')}>{period}</span>
               </div>
-              <p className="mt-1 h-5 text-xs font-semibold text-green-dark">{perMonth ?? ''}</p>
+              <p className={cn('mt-1 h-5 text-xs font-semibold', plan === 'premium' ? 'text-gold' : 'text-green-dark')}>{perMonth ?? ''}</p>
 
               <ul className="mt-5 flex-1 space-y-2.5 text-sm">
                 {features.map((f) => (
-                  <li key={f.text} className={cn('flex gap-2.5', f.included ? 'text-ink-2' : 'text-muted')}>
+                  <li key={f.text} className={cn('flex gap-2.5', plan === 'premium' ? (f.included ? 'text-paper/85' : 'text-paper/40') : (f.included ? 'text-ink-2' : 'text-muted'))}>
                     {f.included ? (
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-dark" aria-hidden />
                     ) : (
@@ -160,7 +172,7 @@ export function PricingCards({
                   {isCurrent ? 'Ir a mi panel' : 'Empezar gratis'}
                 </Link>
               ) : (
-                <Link href={isCurrent && plan === 'premium' ? '/dashboard/plan' : next} className={cn('mt-7 w-full', featured ? 'btn-primary' : 'btn-secondary')}>
+                <Link href={isCurrent && plan === 'premium' ? '/dashboard/plan' : next} className={cn('mt-7 w-full', plan === 'premium' ? 'bg-gradient-to-r from-gold to-[#c9a03c] text-[#1f1810] hover:brightness-110 shadow-lg shadow-gold/20' : featured ? 'btn-primary' : 'btn-secondary')}>
                   {isCurrent ? 'Renovar o cambiar' : `Elegir ${plan === 'normal' ? 'Normal' : 'Premium'}`}
                 </Link>
               )}
