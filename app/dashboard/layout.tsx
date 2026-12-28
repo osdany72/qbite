@@ -28,7 +28,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <div className="min-h-screen bg-paper">
       <div className="mx-auto flex max-w-[1280px]">
         {/* Sidebar */}
-        <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col border-r border-line bg-card/60 px-4 py-5 md:flex">
+        <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col overflow-y-auto border-r border-line bg-card/60 px-4 py-5 md:flex thin-scroll">
           <Link href="/" className="flex items-center gap-2.5 px-2 text-lg font-black tracking-tight text-ink">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-base font-black text-brand-fg" aria-hidden>
               Q

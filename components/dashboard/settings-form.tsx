@@ -10,7 +10,7 @@ import { Input, Label, Select, Textarea } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { uploadImageFile } from '@/lib/upload-client';
 import type { Business, BusinessSettingsInput } from '@/lib/types';
-import { cn } from '@/lib/utils';
+import { cn, normalizePhone } from '@/lib/utils';
 
 const THEMES: Array<{ id: string; name: string; hint: string; bg: string; card: string; text: string; accent: string; border: string }> = [
   { id: 'clasico', name: 'Clásico', hint: 'Cálido y luminoso, ideal para comida casera.', bg: '#FFF8F2', card: '#FFFFFF', text: '#1E1410', accent: '#C93C16', border: '#EADDD3' },
@@ -21,6 +21,51 @@ const THEMES: Array<{ id: string; name: string; hint: string; bg: string; card: 
 ];
 
 const CURRENCIES = ['USD', 'EUR', 'MXN', 'CUP', 'COP', 'ARS', 'CLP', 'PEN', 'DOP', 'VES', 'BOB'];
+
+const PHONE_COUNTRY_CODES = [
+  { code: '+1', label: 'EE. UU. / Canadá (+1)' },
+  { code: '+52', label: 'México (+52)' },
+  { code: '+53', label: 'Cuba (+53)' },
+  { code: '+54', label: 'Argentina (+54)' },
+  { code: '+55', label: 'Brasil (+55)' },
+  { code: '+56', label: 'Chile (+56)' },
+  { code: '+57', label: 'Colombia (+57)' },
+  { code: '+58', label: 'Venezuela (+58)' },
+  { code: '+502', label: 'Guatemala (+502)' },
+  { code: '+503', label: 'El Salvador (+503)' },
+  { code: '+504', label: 'Honduras (+504)' },
+  { code: '+505', label: 'Nicaragua (+505)' },
+  { code: '+506', label: 'Costa Rica (+506)' },
+  { code: '+507', label: 'Panamá (+507)' },
+  { code: '+591', label: 'Bolivia (+591)' },
+  { code: '+593', label: 'Ecuador (+593)' },
+  { code: '+51', label: 'Perú (+51)' },
+  { code: '+595', label: 'Paraguay (+595)' },
+  { code: '+598', label: 'Uruguay (+598)' },
+  { code: '+34', label: 'España (+34)' },
+  { code: '+44', label: 'Reino Unido (+44)' },
+];
+
+function splitPhone(value: string | null | undefined): { code: string; number: string } {
+  const raw = (value ?? '').trim();
+  if (!raw) return { code: '+53', number: '' };
+  const match = raw.match(/^(\+\d{1,4})\s*(.*)$/);
+  if (match) {
+    const code = match[1];
+    const known = PHONE_COUNTRY_CODES.find((c) => c.code === code);
+    return { code: known ? code : '+53', number: match[2].trim() };
+  }
+  const digits = raw.replace(/\D/g, '');
+  const known = [...PHONE_COUNTRY_CODES].sort((a, b) => b.code.length - a.code.length).find((c) => {
+    const codeDigits = c.code.replace(/\D/g, '');
+    return digits.startsWith(codeDigits) && digits.length > codeDigits.length;
+  });
+  if (known) {
+    const codeDigits = known.code.replace(/\D/g, '');
+    return { code: known.code, number: digits.slice(codeDigits.length) };
+  }
+  return { code: '+53', number: raw };
+}
 const TIMEZONES = [
   { value: 'America/Havana', label: 'La Habana (Cuba)' },
   { value: 'America/Bogota', label: 'Bogotá (Colombia)' },
@@ -91,6 +136,11 @@ export function SettingsForm({
     setHydrated(true);
   }, []);
 
+  const [whatsappCountry, setWhatsappCountry] = React.useState(splitPhone(business.whatsapp).code);
+  const [whatsappNumber, setWhatsappNumber] = React.useState(splitPhone(business.whatsapp).number);
+  const [phoneCountry, setPhoneCountry] = React.useState(splitPhone(business.phone).code);
+  const [phoneNumber, setPhoneNumber] = React.useState(splitPhone(business.phone).number);
+
   const [form, setForm] = React.useState({
     name: business.name,
     slug: business.slug,
@@ -142,6 +192,11 @@ export function SettingsForm({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (form.name.trim().length < 2) return toast.error('Escribe el nombre del negocio.');
+    const whatsappFull = whatsappNumber.trim() ? `${whatsappCountry} ${whatsappNumber.trim()}` : '';
+    const phoneFull = phoneNumber.trim() ? `${phoneCountry} ${phoneNumber.trim()}` : '';
+    if (whatsappFull && normalizePhone(whatsappFull).length < 8) {
+      return toast.error('El WhatsApp debe incluir el código de país y al menos 8 dígitos.');
+    }
     const rate = Number(form.exchange_rate);
     if (form.secondary_enabled && (!Number.isFinite(rate) || rate <= 0)) {
       return toast.error('La tasa de cambio debe ser mayor que 0.');
@@ -149,8 +204,8 @@ export function SettingsForm({
     const payload: BusinessSettingsInput = {
       name: form.name,
       slug: form.slug,
-      whatsapp: form.whatsapp || null,
-      phone: form.phone || null,
+      whatsapp: whatsappFull || null,
+      phone: phoneFull || null,
       address: form.address || null,
       map_url: form.map_url || null,
       welcome_message: form.welcome_message || null,
@@ -214,12 +269,56 @@ export function SettingsForm({
           </div>
           <div>
             <Label htmlFor="s-wa">WhatsApp para pedidos *</Label>
-            <Input id="s-wa" value={form.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} placeholder="+53 5512 3456" inputMode="tel" />
-            <p className="mt-1.5 hint">Incluye el código de país. Aquí se abren los pedidos.</p>
+            <div className="flex gap-2">
+              <Select
+                id="s-wa-country"
+                value={whatsappCountry}
+                onChange={(e) => setWhatsappCountry(e.target.value)}
+                className="w-[150px] shrink-0"
+                aria-label="Código de país de WhatsApp"
+              >
+                {PHONE_COUNTRY_CODES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code} {c.label.split(' (')[0]}
+                  </option>
+                ))}
+              </Select>
+              <Input
+                id="s-wa"
+                value={whatsappNumber}
+                onChange={(e) => setWhatsappNumber(e.target.value)}
+                placeholder="5512 3456"
+                inputMode="tel"
+                className="flex-1"
+              />
+            </div>
+            <p className="mt-1.5 hint">Elige tu país y escribe el número sin el código. Aquí se abren los pedidos.</p>
           </div>
           <div>
             <Label htmlFor="s-phone">Teléfono visible (opcional)</Label>
-            <Input id="s-phone" value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+53 5512 3456" inputMode="tel" />
+            <div className="flex gap-2">
+              <Select
+                id="s-phone-country"
+                value={phoneCountry}
+                onChange={(e) => setPhoneCountry(e.target.value)}
+                className="w-[150px] shrink-0"
+                aria-label="Código de país del teléfono"
+              >
+                {PHONE_COUNTRY_CODES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code} {c.label.split(' (')[0]}
+                  </option>
+                ))}
+              </Select>
+              <Input
+                id="s-phone"
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(e.target.value)}
+                placeholder="5512 3456"
+                inputMode="tel"
+                className="flex-1"
+              />
+            </div>
           </div>
           <div className="sm:col-span-2">
             <Label htmlFor="s-address">Dirección</Label>

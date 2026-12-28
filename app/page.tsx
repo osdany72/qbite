@@ -121,7 +121,7 @@ export default async function HomePage({
             <img
               src="/demo/hero.jpg"
               alt=""
-              className="h-full w-full object-cover opacity-40 blur-sm"
+              className="h-full w-full object-cover opacity-70 blur-sm"
               loading="eager"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-paper via-paper/60 to-transparent" />
@@ -169,42 +169,49 @@ export default async function HomePage({
               </ul>
             </div>
 
-            {/* Teléfonos flotantes tipo abanico (estilo Samsung S26) */}
+            {/* Teléfono principal con contorno dorado y elementos flotantes */}
             <div className="relative z-10 mx-auto w-full max-w-[420px] [perspective:1200px] [animation:parallax_1s_linear_both] [animation-timeline:scroll()]">
-              {/* Teléfono trasero: muestra otra sección del menú */}
-              <div aria-hidden className="absolute -left-6 top-10 z-0 w-[272px] rotate-[-12deg] scale-95 rounded-[48px] bg-gradient-to-b from-[#1f1f23] via-[#111115] to-[#050507] p-[9px] shadow-[0_40px_70px_-20px_rgba(0,0,0,0.45),inset_0_0_0_1px_rgba(255,255,255,0.10)] [animation:float-soft_6s_ease-in-out_infinite_0.6s]">
-                <span aria-hidden className="absolute -left-[3px] top-[100px] h-10 w-[3px] rounded-l-md bg-[#3a3a3e]" />
-                <span aria-hidden className="absolute -right-[3px] top-[85px] h-14 w-[3px] rounded-r-md bg-[#3a3a3e]" />
-                <div className="absolute left-1/2 top-[14px] z-10 h-[10px] w-[10px] -translate-x-1/2 rounded-full bg-black shadow-[inset_0_1px_2px_rgba(255,255,255,0.12)]" />
-                <div className="relative h-[560px] overflow-hidden rounded-[40px] bg-[#FFFCFA] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
-                  <img
-                    src="/screenshots/menu-demo-mobile.png"
-                    alt=""
-                    width={720}
-                    height={1280}
-                    className="h-full w-full object-cover object-bottom"
-                    loading="lazy"
-                  />
-                  <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/5" />
-                </div>
+              {/* Iconos y brillitos dorados flotando alrededor */}
+              <div aria-hidden className="pointer-events-none absolute -inset-8 z-0">
+                <span className="absolute left-2 top-6 text-gold drop-shadow-[0_0_8px_rgba(212,168,75,0.55)] [animation:float_6s_ease-in-out_infinite]">
+                  <svg className="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></svg>
+                </span>
+                <span className="absolute right-4 top-10 text-gold drop-shadow-[0_0_8px_rgba(212,168,75,0.55)] [animation:float-soft_6s_ease-in-out_infinite_0.8s]">
+                  <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2 9.5 9H2l6 4.5L5.5 22 12 17.5 18.5 22 16 13.5 22 9h-7.5Z" /></svg>
+                </span>
+                <span className="absolute -left-2 bottom-24 text-gold drop-shadow-[0_0_8px_rgba(212,168,75,0.55)] [animation:float_7s_ease-in-out_infinite_1.2s]">
+                  <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a10 10 0 1 0 10 10" /><path d="M12 6v6l4 2" /></svg>
+                </span>
+                <span className="absolute right-0 bottom-16 text-gold drop-shadow-[0_0_8px_rgba(212,168,75,0.55)] [animation:float-soft_5s_ease-in-out_infinite_0.4s]">
+                  <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1" /><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" /><line x1="6" x2="6" y1="2" y2="4" /><line x1="10" x2="10" y1="2" y2="4" /><line x1="14" x2="14" y1="2" y2="4" /></svg>
+                </span>
+                <span className="absolute left-10 top-1/2 -translate-y-1/2 text-gold/80 [animation:ping_2s_cubic-bezier(0,0,0.2,1)_infinite]">
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4" /></svg>
+                </span>
+                <span className="absolute right-10 top-1/2 -translate-y-1/2 text-gold/70 [animation:ping_2.4s_cubic-bezier(0,0,0.2,1)_infinite]">
+                  <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4" /></svg>
+                </span>
               </div>
 
-              {/* Teléfono principal Samsung S26 */}
-              <div className="relative z-10 left-0 top-0 w-[292px] rotate-[-1deg] rounded-[52px] bg-gradient-to-b from-[#1f1f23] via-[#111115] to-[#050507] p-[10px] shadow-[0_50px_90px_-20px_rgba(20,10,5,0.45),inset_0_0_0_1px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] [animation:float_6s_ease-in-out_infinite]">
-                <span aria-hidden className="absolute -left-[3px] top-[110px] h-12 w-[3px] rounded-l-md bg-[#3a3a3e]" />
-                <span aria-hidden className="absolute -right-[3px] top-[90px] h-16 w-[3px] rounded-r-md bg-[#3a3a3e]" />
-                <div className="absolute left-1/2 top-[16px] z-10 h-[12px] w-[12px] -translate-x-1/2 rounded-full bg-black shadow-[inset_0_1px_2px_rgba(255,255,255,0.14)]" />
-                <div className="relative h-[588px] overflow-hidden rounded-[42px] bg-[#FFFCFA] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
-                  <img
-                    src="/screenshots/menu-demo-mobile.png"
-                    alt="Menú digital de ejemplo de Sabor Criollo con productos, precios y carrito de pedido"
-                    data-testid="hero-phone-main"
-                    width={720}
-                    height={1280}
-                    className="h-full w-full object-cover object-top"
-                    loading="eager"
-                  />
-                  <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-transparent" />
+              {/* Contorno dorado con separación */}
+              <div className="relative z-10 rounded-[62px] border-4 border-gold/90 bg-gold/5 p-2 shadow-[0_0_0_6px_rgba(212,168,75,0.12),0_30px_70px_-20px_rgba(212,168,75,0.35)]">
+                {/* Teléfono principal Samsung S26 */}
+                <div className="relative left-0 top-0 w-[292px] rotate-[-1deg] rounded-[52px] bg-gradient-to-b from-[#1f1f23] via-[#111115] to-[#050507] p-[10px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] [animation:float_6s_ease-in-out_infinite]">
+                  <span aria-hidden className="absolute -left-[3px] top-[110px] h-12 w-[3px] rounded-l-md bg-[#3a3a3e]" />
+                  <span aria-hidden className="absolute -right-[3px] top-[90px] h-16 w-[3px] rounded-r-md bg-[#3a3a3e]" />
+                  <div className="absolute left-1/2 top-[16px] z-10 h-[12px] w-[12px] -translate-x-1/2 rounded-full bg-black shadow-[inset_0_1px_2px_rgba(255,255,255,0.14)]" />
+                  <div className="relative h-[588px] overflow-hidden rounded-[42px] bg-[#FFFCFA] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
+                    <img
+                      src="/screenshots/menu-demo-mobile.png"
+                      alt="Menú digital de ejemplo de Sabor Criollo con productos, precios y carrito de pedido"
+                      data-testid="hero-phone-main"
+                      width={720}
+                      height={1280}
+                      className="h-full w-full object-cover object-top"
+                      loading="eager"
+                    />
+                    <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-transparent" />
+                  </div>
                 </div>
               </div>
 
@@ -233,7 +240,7 @@ export default async function HomePage({
         {/* CÓMO FUNCIONA */}
         <section id="como-funciona" className="relative isolate scroll-mt-24 overflow-hidden border-y border-line bg-card/60">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-            <img src="/demo/burgers.jpg" alt="" className="h-full w-full object-cover opacity-20 blur-md" loading="lazy" />
+            <img src="/demo/burgers.jpg" alt="" className="h-full w-full object-cover opacity-40 blur-sm" loading="lazy" />
             <div className="absolute inset-0 bg-gradient-to-r from-card via-card/85 to-card/40" />
           </div>
           <div className="relative z-10 mx-auto max-w-6xl px-5 py-16 lg:py-20">
@@ -266,7 +273,7 @@ export default async function HomePage({
         {/* FUNCIONES */}
         <section id="funciones" className="relative isolate scroll-mt-24 overflow-hidden">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-            <img src="/demo/pizza.jpg" alt="" className="h-full w-full object-cover opacity-15 blur-md" loading="lazy" />
+            <img src="/demo/pizza.jpg" alt="" className="h-full w-full object-cover opacity-40 blur-sm" loading="lazy" />
             <div className="absolute inset-0 bg-gradient-to-l from-paper via-paper/85 to-paper/40" />
           </div>
           <div className="relative z-10 mx-auto max-w-6xl px-5 py-16 lg:py-24">
@@ -333,7 +340,7 @@ export default async function HomePage({
         {/* PLANES */}
         <section id="planes" className="relative isolate scroll-mt-24 overflow-hidden border-y border-line bg-card/60">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-            <img src="/demo/cocktails.jpg" alt="" className="h-full w-full object-cover opacity-20 blur-md" loading="lazy" />
+            <img src="/demo/cocktails.jpg" alt="" className="h-full w-full object-cover opacity-40 blur-sm" loading="lazy" />
             <div className="absolute inset-0 bg-gradient-to-r from-card via-card/80 to-card/40" />
           </div>
           <div className="relative z-10 mx-auto max-w-6xl px-5 py-16 lg:py-24">
@@ -438,6 +445,7 @@ export default async function HomePage({
             <Link href="/legal/terminos" className="hover:text-accent">Términos</Link>
             <Link href="/legal/privacidad" className="hover:text-accent">Privacidad</Link>
             <a href="mailto:hola@qbite.app" className="hover:text-accent">hola@qbite.app</a>
+            <a href="https://wa.me/5351390291?text=Hola%2C%20tengo%20una%20duda%20sobre%20Qbite" target="_blank" rel="noopener noreferrer" className="hover:text-accent">Soporte WhatsApp</a>
           </nav>
         </div>
         <div className="border-t border-line">
