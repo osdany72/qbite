@@ -116,28 +116,37 @@ export default async function HomePage({
       <main>
         {/* HERO */}
         <section className="relative overflow-hidden">
+          {/* Ambient glows */}
+          <div aria-hidden className="pointer-events-none absolute -top-40 right-[-120px] h-[520px] w-[520px] rounded-full bg-accent/15 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute top-40 -left-40 h-[420px] w-[420px] rounded-full bg-gold-soft/60 blur-3xl" />
+
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 lg:grid-cols-[1.05fr_.95fr] lg:pb-24 lg:pt-20">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-accent">
+            <div className="relative">
+              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-card/80 px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-accent backdrop-blur">
                 <MessageCircle className="h-3.5 w-3.5" aria-hidden />
                 Para negocios que ya venden por WhatsApp
               </span>
-              <h1 className="mt-6 font-display text-[42px] leading-[1.04] tracking-[-0.035em] text-ink sm:text-6xl lg:text-[68px]">
-                Tu menú digital, listo para compartir por WhatsApp.
+              <h1 className="mt-6 font-display text-[44px] leading-[1.02] tracking-[-0.04em] text-ink sm:text-6xl lg:text-[72px]">
+                Tu menú digital,
+                <br />
+                <span className="bg-gradient-to-r from-accent to-[#F2542D] bg-clip-text text-transparent">
+                  listo para compartir
+                </span>{' '}
+                por WhatsApp.
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2">
                 Arma tu carta con fotos y precios, comparte un link y un QR, y recibe pedidos ordenados por WhatsApp. Sin página web, sin comisiones por venta y sin complicaciones.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link href="/login" className="btn-primary btn-lg">
+                <Link href="/login" className="btn-primary btn-lg shadow-lg shadow-brand/20 transition-transform hover:-translate-y-0.5">
                   Crear mi menú gratis
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
-                <Link href="/m/demo" className="btn-secondary btn-lg">
+                <Link href="/m/demo" className="btn-secondary btn-lg transition-transform hover:-translate-y-0.5">
                   Ver menú de ejemplo
                 </Link>
               </div>
-              <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-ink-2">
+              <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-ink-2">
                 <li className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-green-dark" aria-hidden /> Plan Free para siempre
                 </li>
@@ -150,26 +159,50 @@ export default async function HomePage({
               </ul>
             </div>
 
-            <div className="relative mx-auto w-full max-w-[420px]">
-              <div className="rounded-[34px] border border-line bg-card p-3 shadow-soft">
-                <div className="overflow-hidden rounded-[24px] border border-line bg-sand">
+            {/* Teléfono flotante */}
+            <div className="relative mx-auto w-full max-w-[420px] [perspective:1200px]">
+              {/* Plato rotado de fondo */}
+              <div
+                aria-hidden
+                className="absolute -right-2 top-6 h-[470px] w-[72%] rotate-[3.2deg] rounded-[46px] bg-[#2A1A12] shadow-[0_36px_70px_rgba(70,30,10,0.26)]"
+              >
+                <div className="absolute inset-[14px] rounded-[34px] border border-white/25" />
+                <div className="absolute inset-0 rounded-[46px] bg-gradient-to-br from-accent/20 via-transparent to-black/50" />
+              </div>
+
+              {/* Teléfono */}
+              <div className="relative left-[2%] top-[30px] w-[284px] rotate-[-2.2deg] rounded-[48px] bg-[#1B110D] p-[9px] shadow-[0_44px_80px_rgba(50,20,5,0.34)] ring-1 ring-white/15 [animation:float_6s_ease-in-out_infinite]">
+                <div className="absolute left-1/2 top-5 z-10 h-[21px] w-[76px] -translate-x-1/2 rounded-full bg-[#140C09]" />
+                <div className="relative h-[574px] overflow-hidden rounded-[39px] bg-[#FFFCFA]">
                   <img
                     src="/screenshots/menu-demo-mobile.png"
                     alt="Menú digital de ejemplo de Sabor Criollo con productos, precios y carrito de pedido"
                     width={720}
                     height={1280}
-                    className="h-auto w-full"
+                    className="h-full w-full object-cover object-top"
                     loading="eager"
                   />
                 </div>
               </div>
-              <div className="absolute -bottom-5 -left-3 hidden rounded-2xl border border-line bg-card px-4 py-3 shadow-soft sm:block">
+
+              {/* Notificación flotante */}
+              <div className="absolute -bottom-4 -left-2 hidden rounded-2xl border border-line bg-card px-4 py-3 shadow-soft backdrop-blur sm:block [animation:float-soft_6s_ease-in-out_infinite_1.2s]">
                 <p className="text-[11px] font-extrabold uppercase tracking-wide text-muted">Menú real de ejemplo</p>
                 <p className="mt-0.5 text-sm font-black text-ink">/m/demo · Sabor Criollo</p>
+                <div className="mt-2 flex items-center gap-2 text-xs font-bold text-green-dark">
+                  <span className="h-2 w-2 rounded-full bg-green-dark" /> Nuevo pedido recibido
+                </div>
               </div>
             </div>
           </div>
         </section>
+
+        {/* Divisor ondulado */}
+        <div aria-hidden className="relative h-12 -mb-1 overflow-hidden">
+          <svg className="absolute inset-x-0 top-0 h-full w-full" viewBox="0 0 1440 48" preserveAspectRatio="none" fill="none">
+            <path d="M0 48 L0 24 Q360 0 720 24 T1440 24 L1440 48 Z" fill="rgb(255 255 255 / 0.6)" />
+          </svg>
+        </div>
 
         {/* CÓMO FUNCIONA */}
         <section id="como-funciona" className="scroll-mt-24 border-y border-line bg-card/60">
@@ -183,12 +216,12 @@ export default async function HomePage({
             </div>
             <div className="mt-10 grid gap-5 md:grid-cols-3">
               {STEPS.map((step) => (
-                <div key={step.n} className="rounded-[24px] border border-line bg-card p-6">
+                <div key={step.n} className="group rounded-[24px] border border-line bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
                   <div className="flex items-center justify-between">
-                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gold-soft text-gold-deep">
+                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gold-soft text-gold-deep transition-transform group-hover:scale-110">
                       <step.icon className="h-5 w-5" aria-hidden />
                     </span>
-                    <span className="font-display text-4xl text-line" aria-hidden>
+                    <span className="font-display text-4xl bg-gradient-to-br from-line to-muted/40 bg-clip-text text-transparent" aria-hidden>
                       0{step.n}
                     </span>
                   </div>
@@ -217,8 +250,8 @@ export default async function HomePage({
 
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((f) => (
-                <div key={f.title} className="rounded-[24px] border border-line bg-card p-6">
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-accent-soft text-accent">
+                <div key={f.title} className="group rounded-[24px] border border-line bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-accent/30 hover:shadow-xl hover:shadow-accent/5">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-accent-soft text-accent transition-transform group-hover:scale-110 group-hover:rotate-3">
                     <f.icon className="h-5 w-5" aria-hidden />
                   </span>
                   <h3 className="mt-4 font-display text-2xl leading-tight text-ink">{f.title}</h3>
@@ -229,7 +262,7 @@ export default async function HomePage({
 
             {/* Captura real del panel */}
             <div className="mt-14 grid items-center gap-8 rounded-[30px] border border-line bg-card p-5 lg:grid-cols-[1.15fr_.85fr] lg:p-8">
-              <div className="overflow-hidden rounded-2xl border border-line bg-sand">
+              <div className="overflow-hidden rounded-2xl border border-line bg-sand shadow-2xl [transform:perspective(1200px)_rotateY(-4deg)_rotateX(2deg)] transition-transform duration-500 hover:[transform:perspective(1200px)_rotateY(0deg)_rotateX(0deg)]">
                 <img
                   src="/screenshots/dashboard-desktop.png"
                   alt="Panel de Qbite con el resumen del negocio, plan activo y accesos al menú, pedidos y QR"
@@ -324,7 +357,8 @@ export default async function HomePage({
 
         {/* CTA FINAL */}
         <section className="mx-auto max-w-6xl px-5 pb-20">
-          <div className="flex flex-col items-start gap-6 rounded-[30px] bg-ink px-6 py-10 text-paper sm:flex-row sm:items-center sm:justify-between lg:px-10 lg:py-12">
+          <div className="relative flex flex-col items-start gap-6 overflow-hidden rounded-[30px] bg-gradient-to-br from-ink via-[#2A1A12] to-[#1B110D] px-6 py-10 text-paper sm:flex-row sm:items-center sm:justify-between lg:px-10 lg:py-12">
+            <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-accent/20 blur-3xl" />
             <div className="max-w-2xl">
               <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-gold">Empieza hoy</p>
               <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight sm:text-5xl">
@@ -347,7 +381,8 @@ export default async function HomePage({
         </section>
       </main>
 
-      <footer className="border-t border-line bg-card/60">
+      <footer className="relative border-t border-line bg-card/60">
+        <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-sm">
             <p className="flex items-center gap-2.5 text-lg font-black tracking-tight text-ink">

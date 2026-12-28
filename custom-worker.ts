@@ -5,7 +5,7 @@
  * `scheduled` para el Cron Trigger diario que ejecuta los recordatorios de plan
  * (`/api/cron/plan-reminders`). Así no dependemos del cron de Vercel.
  */
-// @ts-expect-error `.open-next/worker.js` se genera durante el build de OpenNext.
+// @ts-ignore `.open-next/worker.js` se genera durante el build de OpenNext.
 import openNextHandler from './.open-next/worker.js';
 
 type FetchHandler = (request: Request, env: WorkerEnv, ctx: ExecutionContext) => Promise<Response> | Response;

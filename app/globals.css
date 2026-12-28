@@ -89,8 +89,10 @@ h3,
   }
 
   .btn {
-    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition-colors disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition-all duration-200 disabled:pointer-events-none disabled:opacity-50;
   }
+  .btn-primary:hover:not(:disabled) { @apply -translate-y-0.5 shadow-lg shadow-brand/20; }
+  .btn-secondary:hover:not(:disabled) { @apply -translate-y-0.5; }
   .btn-primary {
     @apply btn bg-brand text-brand-fg hover:bg-brand/90;
   }
@@ -233,6 +235,21 @@ h3,
   opacity: 0.5;
   pointer-events: none;
 }
+/* ============================================================
+   Animaciones sutiles (respetan prefers-reduced-motion).
+   ============================================================ */
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-2.2deg); }
+  50% { transform: translateY(-14px) rotate(-2.2deg); }
+}
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="animation:float"], [class*="animation:float-soft"] { animation: none !important; }
+}
+
 .m-input {
   display: flex;
   min-height: 44px;

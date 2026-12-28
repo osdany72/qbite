@@ -93,23 +93,26 @@ function normalizePaymentTransaction(row: Record<string, unknown>): PaymentTrans
 export const supabaseStore: DataStore = {
   async getBusinessForUser(ownerId) {
     const db = adminClient();
-    const { data } = await db
+    const { data, error } = await db
       .from('businesses')
       .select('*')
       .eq('owner_id', ownerId)
       .order('created_at', { ascending: true })
       .limit(1)
       .maybeSingle();
+    if (error) throw new Error(`getBusinessForUser: ${error.message}`);
     return data ? normalizeBusiness(data) : null;
   },
   async getBusinessById(id) {
     const db = adminClient();
-    const { data } = await db.from('businesses').select('*').eq('id', id).maybeSingle();
+    const { data, error } = await db.from('businesses').select('*').eq('id', id).maybeSingle();
+    if (error) throw new Error(`getBusinessById: ${error.message}`);
     return data ? normalizeBusiness(data) : null;
   },
   async getBusinessBySlug(slug) {
     const db = adminClient();
-    const { data } = await db.from('businesses').select('*').eq('slug', slug.toLowerCase()).maybeSingle();
+    const { data, error } = await db.from('businesses').select('*').eq('slug', slug.toLowerCase()).maybeSingle();
+    if (error) throw new Error(`getBusinessBySlug: ${error.message}`);
     return data ? normalizeBusiness(data) : null;
   },
   async createBusiness(input) {
@@ -235,10 +238,12 @@ export const supabaseStore: DataStore = {
   },
   async getOrder(businessId, id) {
     const db = adminClient();
-    const { data } = await db.from('orders').select('*').eq('business_id', businessId).eq('id', id).maybeSingle();
+    const { data, error } = await db.from('orders').select('*').eq('business_id', businessId).eq('id', id).maybeSingle();
+    if (error) throw new Error(`getOrder: ${error.message}`);
     if (!data) return null;
     const order = normalizeOrder(data);
-    const { data: items } = await db.from('order_items').select('*').eq('order_id', id);
+    const { data: items, error: itemsError } = await db.from('order_items').select('*').eq('order_id', id);
+    if (itemsError) throw new Error(`getOrder items: ${itemsError.message}`);
     return { ...order, items: (items ?? []).map(normalizeOrderItem) };
   },
   async createOrder(order, items) {
