@@ -160,20 +160,30 @@ export default async function HomePage({
             </div>
 
             {/* Teléfono flotante */}
-            <div className="relative mx-auto w-full max-w-[420px] [perspective:1200px]">
-              {/* Plato rotado de fondo */}
+            <div className="relative mx-auto w-full max-w-[420px] [perspective:1200px] [animation:parallax_1s_linear_both] [animation-timeline:scroll()]">
+              {/* Fondo suave con foto de comida (sin copyright: imagen propia del demo) */}
               <div
                 aria-hidden
-                className="absolute -right-2 top-6 h-[470px] w-[72%] rotate-[3.2deg] rounded-[46px] bg-[#2A1A12] shadow-[0_36px_70px_rgba(70,30,10,0.26)]"
+                className="absolute -inset-6 -z-10 overflow-hidden rounded-[56px]"
               >
-                <div className="absolute inset-[14px] rounded-[34px] border border-white/25" />
-                <div className="absolute inset-0 rounded-[46px] bg-gradient-to-br from-accent/20 via-transparent to-black/50" />
+                <img
+                  src="/demo/hero.jpg"
+                  alt=""
+                  className="h-full w-full scale-110 object-cover opacity-25 blur-2xl"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-tr from-paper via-paper/70 to-transparent" />
               </div>
 
-              {/* Teléfono */}
-              <div className="relative left-[2%] top-[30px] w-[284px] rotate-[-2.2deg] rounded-[48px] bg-[#1B110D] p-[9px] shadow-[0_44px_80px_rgba(50,20,5,0.34)] ring-1 ring-white/15 [animation:float_6s_ease-in-out_infinite]">
-                <div className="absolute left-1/2 top-5 z-10 h-[21px] w-[76px] -translate-x-1/2 rounded-full bg-[#140C09]" />
-                <div className="relative h-[574px] overflow-hidden rounded-[39px] bg-[#FFFCFA]">
+              {/* Teléfono realista */}
+              <div className="relative left-[2%] top-[30px] w-[292px] rotate-[-3deg] rounded-[52px] bg-gradient-to-b from-[#2a2a2e] via-[#1a1a1e] to-[#0e0e12] p-[10px] shadow-[0_50px_90px_-20px_rgba(20,10,5,0.45),inset_0_0_0_1px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] [animation:float_6s_ease-in-out_infinite]">
+                {/* Botón lateral */}
+                <span aria-hidden className="absolute -left-[3px] top-[110px] h-12 w-[3px] rounded-l-md bg-[#3a3a3e]" />
+                <span aria-hidden className="absolute -right-[3px] top-[90px] h-16 w-[3px] rounded-r-md bg-[#3a3a3e]" />
+                {/* Dynamic island */}
+                <div className="absolute left-1/2 top-[18px] z-10 h-[26px] w-[92px] -translate-x-1/2 rounded-full bg-black shadow-[inset_0_1px_2px_rgba(255,255,255,0.08)]" />
+                {/* Pantalla */}
+                <div className="relative h-[588px] overflow-hidden rounded-[42px] bg-[#FFFCFA] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
                   <img
                     src="/screenshots/menu-demo-mobile.png"
                     alt="Menú digital de ejemplo de Sabor Criollo con productos, precios y carrito de pedido"
@@ -182,15 +192,21 @@ export default async function HomePage({
                     className="h-full w-full object-cover object-top"
                     loading="eager"
                   />
+                  {/* Brillo de pantalla */}
+                  <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-transparent" />
                 </div>
               </div>
 
               {/* Notificación flotante */}
-              <div className="absolute -bottom-4 -left-2 hidden rounded-2xl border border-line bg-card px-4 py-3 shadow-soft backdrop-blur sm:block [animation:float-soft_6s_ease-in-out_infinite_1.2s]">
+              <div className="absolute -bottom-4 -left-2 hidden rounded-2xl border border-line bg-card/95 px-4 py-3 shadow-soft backdrop-blur sm:block [animation:float-soft_6s_ease-in-out_infinite_1.2s]">
                 <p className="text-[11px] font-extrabold uppercase tracking-wide text-muted">Menú real de ejemplo</p>
                 <p className="mt-0.5 text-sm font-black text-ink">/m/demo · Sabor Criollo</p>
                 <div className="mt-2 flex items-center gap-2 text-xs font-bold text-green-dark">
-                  <span className="h-2 w-2 rounded-full bg-green-dark" /> Nuevo pedido recibido
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-dark opacity-60" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-green-dark" />
+                  </span>
+                  Nuevo pedido recibido
                 </div>
               </div>
             </div>
@@ -296,6 +312,38 @@ export default async function HomePage({
           </div>
         </section>
 
+        {/* GALERÍA DE PLATOS */}
+        <section className="mx-auto max-w-6xl px-5 py-14">
+          <div className="flex items-end justify-between gap-6">
+            <div>
+              <p className="section-label">Hecho para negocios de comida</p>
+              <h2 className="mt-3 font-display text-4xl tracking-[-0.03em] text-ink lg:text-5xl">
+                Tu carta, con la presencia que merece.
+              </h2>
+            </div>
+            <p className="hidden max-w-sm text-ink-2 sm:block">
+              Fotos reales de platos, zonas de entrega y un menú que se ve bien en cualquier móvil.
+            </p>
+          </div>
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {['burgers', 'pizza', 'tacos', 'pasta', 'desserts', 'coffee', 'juices', 'chicken', 'salads', 'empanadas', 'cocktails', 'breakfast'].map((name, i) => (
+              <div
+                key={name}
+                className="group relative aspect-square overflow-hidden rounded-2xl border border-line bg-sand shadow-sm transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg"
+                style={{ transform: `rotate(${(i % 3) - 1}deg)` }}
+              >
+                <img
+                  src={`/demo/${name}.jpg`}
+                  alt=""
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/40 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* PLANES */}
         <section id="planes" className="scroll-mt-24 border-y border-line bg-card/60">
           <div className="mx-auto max-w-6xl px-5 py-16 lg:py-24">
@@ -386,9 +434,7 @@ export default async function HomePage({
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-sm">
             <p className="flex items-center gap-2.5 text-lg font-black tracking-tight text-ink">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand text-sm font-black text-brand-fg" aria-hidden>
-                Q
-              </span>
+              <img src="/icon.svg" alt="" width={32} height={32} className="h-8 w-8 drop-shadow-sm" aria-hidden />
               Qbite
             </p>
             <p className="mt-3 text-sm leading-relaxed text-muted">

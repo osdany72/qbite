@@ -5,12 +5,8 @@ import { getCurrentUser } from '@/lib/auth';
 export function Logo({ className = '' }: { className?: string }) {
   return (
     <Link href="/" className={`flex items-center gap-2.5 text-lg font-black tracking-tight text-ink ${className}`}>
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-base font-black text-brand-fg" aria-hidden>
-        Q
-      </span>
-      <span>
-        Qbite
-      </span>
+      <img src="/icon.svg" alt="" width={36} height={36} className="h-9 w-9 drop-shadow-sm" aria-hidden />
+      <span>Qbite</span>
     </Link>
   );
 }

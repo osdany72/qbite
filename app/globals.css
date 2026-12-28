@@ -246,8 +246,17 @@ h3,
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
 }
+@keyframes parallax {
+  from { transform: translateY(0); }
+  to { transform: translateY(-60px); }
+}
 @media (prefers-reduced-motion: reduce) {
-  [class*="animation:float"], [class*="animation:float-soft"] { animation: none !important; }
+  [class*="animation:float"], [class*="animation:float-soft"], [class*="animation:parallax"] { animation: none !important; }
+}
+/* En móvil: animaciones más simples para no afectar el rendimiento. */
+@media (max-width: 768px) {
+  [class*="animation:float"], [class*="animation:float-soft"], [class*="animation:parallax"] { animation: none !important; }
+  [class*="perspective"] { perspective: none !important; }
 }
 
 .m-input {

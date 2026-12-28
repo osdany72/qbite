@@ -30,7 +30,7 @@ interface ScheduledController {
 const handler = openNextHandler as { fetch: FetchHandler };
 
 async function runPlanReminders(env: WorkerEnv, ctx: ExecutionContext) {
-  const base = (env.NEXT_PUBLIC_APP_URL || 'https://qbite.taru-proxy-osd.workers.dev').replace(/\/$/, '');
+  const base = (env.NEXT_PUBLIC_APP_URL || 'https://qbite.qbitehq.workers.dev').replace(/\/$/, '');
   const headers: Record<string, string> = {};
   if (env.CRON_SECRET) headers.authorization = `Bearer ${env.CRON_SECRET}`;
   const request = new Request(`${base}/api/cron/plan-reminders`, { headers });

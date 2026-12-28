@@ -59,7 +59,7 @@
 
 - [x] Git instalado y repo subido a GitHub (`osdany72/qbite`).
 - [x] Proyecto Supabase `qbite` creado, migraciones + seed + GRANTs aplicados, Auth configurado.
-- [x] Desplegado en Cloudflare Workers (`@opennextjs/cloudflare`) → `https://qbite.taru-proxy-osd.workers.dev`.
+- [x] Desplegado en Cloudflare Workers (`@opennextjs/cloudflare`) → `https://qbite.qbitehq.workers.dev`.
 - [x] Cron Trigger `0 13 * * *` programado y probado (`/api/cron/plan-reminders`).
 - [x] Capturas reales generadas (`public/screenshots/menu-demo-mobile.png`, `dashboard-desktop.png`).
 - [x] Smoke tests en producción: `/` 200, `/m/demo` 200, pedido real 201 + `wa.me`, webhook inválido 401, cron con/sin auth.

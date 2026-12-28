@@ -14,7 +14,7 @@ Estado: `[x]` hecho y verificado, `[ ]` pendiente del dueño del proyecto (requi
 - [x] Migraciones `0001_init.sql` (con `set/reset check_function_bodies`) y `0002_storage.sql` aplicadas; 15 tablas y 22 políticas RLS; bucket `menu-images`.
 - [x] `seed.sql` aplicado: negocio demo Sabor Criollo (premium/lifetime/publicado), 13 productos, cupón `BIENVENIDO`, 2 zonas, 2 pedidos, 1 staff, analíticas 14 días.
 - [x] GRANTs añadidos a las tablas y secuencias para `anon`, `authenticated`, `service_role` (RLS sigue protegiendo filas).
-- [x] Auth configurado: Site URL `https://qbite.taru-proxy-osd.workers.dev`, Redirect URLs incluyen localhost y la URL de producción.
+- [x] Auth configurado: Site URL `https://qbite.qbitehq.workers.dev`, Redirect URLs incluyen localhost y la URL de producción.
 - [x] Variables en Cloudflare: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (secret).
 
 ## 3. Cloudflare Workers
@@ -23,7 +23,7 @@ Estado: `[x]` hecho y verificado, `[ ]` pendiente del dueño del proyecto (requi
 - [x] `public/_headers` con caché de assets estáticos y cabeceras de seguridad.
 - [x] Secretos subidos con `wrangler secret bulk`: `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`.
 - [x] Variables de producción en `wrangler.jsonc` (`vars`): AllPays IDs, signature config, `NEXT_PUBLIC_APP_URL`, `ALLPAYS_WEBHOOK_BASE_URL`, `EMAIL_FROM`, `ADMIN_EMAIL`.
-- [x] Desplegado con `npm run cf:deploy` → `https://qbite.taru-proxy-osd.workers.dev` (Version ID `cd15e254-fa43-47ee-871e-99a1414f12de`).
+- [x] Desplegado con `npm run cf:deploy` → `https://qbite.qbitehq.workers.dev` (Version ID `cd15e254-fa43-47ee-871e-99a1414f12de`).
 - [x] Cron Trigger configurado: `0 13 * * *` (13:00 UTC) ejecuta `/api/cron/plan-reminders` vía `scheduled` handler.
 - [ ] (Opcional) Dominio propio: añadir custom domain al Worker y actualizar `NEXT_PUBLIC_APP_URL`, Site URL de Supabase, webhook de AllPays y `businesses.custom_domain`.
 
