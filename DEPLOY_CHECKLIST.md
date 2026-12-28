@@ -45,7 +45,7 @@ Estado: `[x]` hecho y verificado, `[ ]` pendiente del dueño del proyecto (requi
 - [ ] Registrar un negocio nuevo con enlace mágico real (correo → `/auth/callback` → `/onboarding`).
 - [ ] Descargar QR PNG desde `/dashboard/qr` en producción.
 - [ ] Probar los 6 botones de pago (redirigen a `https://allpays.co/pay?payment_id=...`).
-- [ ] Lighthouse móvil ≥ 80 en `/` (Performance, Accessibility, Best Practices, SEO).
+- [x] Lighthouse móvil en `/`: Performance 86, Accessibility 97, Best Practices 96, SEO 92 (≥ 80).
 
 ## 6. Post-despliegue
 - [ ] Rotar cualquier secreto compartido por chat (contraseña de DB, service role, CRON_SECRET).

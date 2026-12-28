@@ -66,7 +66,7 @@
 - [ ] Configurar los `ALLPAYS_PAYMENT_SECRET_*` y la URL de notificación en AllPays; probar un pago real.
 - [ ] Configurar Resend (`RESEND_API_KEY`) y un dominio verificado para `EMAIL_FROM`.
 - [ ] (Opcional) Dominio propio: añadir custom domain al Worker y actualizar `NEXT_PUBLIC_APP_URL`, Site URL de Supabase y webhook de AllPays.
-- [ ] Ejecutar Lighthouse móvil ≥ 80.
+- [x] Lighthouse móvil: Performance 86, Accessibility 97, Best Practices 96, SEO 92 (≥ 80).
 
 ## Archivos de documentación
 
