@@ -213,7 +213,7 @@ export default async function HomePage({
                 </div>
 
               {/* Notificación flotante */}
-              <div className="absolute -bottom-4 -left-2 hidden rounded-2xl border border-line bg-card/95 px-4 py-3 shadow-soft backdrop-blur sm:block [animation:float-soft_6s_ease-in-out_infinite_1.2s]">
+              <div className="absolute -bottom-4 -left-2 z-20 hidden rounded-2xl border border-line bg-card/95 px-4 py-3 shadow-soft backdrop-blur sm:block [animation:float-soft_6s_ease-in-out_infinite_1.2s]">
                 <p className="text-[11px] font-extrabold uppercase tracking-wide text-muted">Menú real de ejemplo</p>
                 <p className="mt-0.5 text-sm font-black text-ink">/m/demo · Sabor Criollo</p>
                 <div className="mt-2 flex items-center gap-2 text-xs font-bold text-green-dark">
