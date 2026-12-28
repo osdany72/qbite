@@ -2,7 +2,7 @@
 
 Qbite es una app SaaS para que un negocio de comida publique su carta con fotos y precios, comparta un link y un QR, y reciba pedidos ordenados por WhatsApp. Incluye panel de pedidos, analíticas, cupones, zonas de envío, equipo, informes y planes de pago con AllPays.
 
-- **Stack**: Next.js 15 (App Router) + React 19 + TypeScript, Tailwind CSS 3.4, componentes estilo shadcn/ui (Radix), lucide-react, Supabase (Auth mágico, Postgres con RLS, Storage), Vercel (deploy + cron), AllPays (pagos), Resend (correos de vencimiento), `qrcode`, `next-pwa`, `sharp`, Vitest y Playwright.
+- **Stack**: Next.js 15 (App Router) + React 19 + TypeScript, Tailwind CSS 3.4, componentes estilo shadcn/ui (Radix), lucide-react, Supabase (Auth mágico, Postgres con RLS, Storage), Cloudflare Workers + OpenNext (deploy + cron), AllPays (pagos), Resend (correos de vencimiento), `qrcode`, `next-pwa`, `sharp`, Vitest y Playwright.
 - **Idioma de la interfaz**: español (es-ES). Precios en USD.
 
 ## Inicio rápido
@@ -105,13 +105,13 @@ Los límites y permisos se definen en `lib/plans.ts` (`PLAN_LIMITS`, `can`, `eff
 
 ## Recordatorios de vencimiento (cron)
 
-`vercel.json` programa `/api/cron/plan-reminders` una vez al día (`0 13 * * *`, 13:00 UTC).
+`wrangler.jsonc` programa `/api/cron/plan-reminders` una vez al día (`0 13 * * *`, 13:00 UTC) mediante un Cron Trigger de Cloudflare y un Worker personalizado (`custom-worker.ts`).
 
 - Envía un correo al dueño 7, 3 y 1 días antes del vencimiento, y el día del vencimiento.
 - El día del vencimiento degrada el negocio a Free (1 menú, 10 productos, marca de agua). Nada se borra.
 - Cada aviso se marca en `reminder_7d_sent` / `reminder_3d_sent` / `reminder_1d_sent`; si el correo falla, se reintenta en la siguiente ejecución.
 - Los planes `lifetime` y `free` se ignoran.
-- En local puedes probarlo con `GET /api/cron/plan-reminders` (sin secreto). En Vercel, con `Authorization: Bearer <CRON_SECRET>`.
+- En local puedes probarlo con `GET /api/cron/plan-reminders` (sin secreto). En producción, con `Authorization: Bearer <CRON_SECRET>` (el Cron Trigger lo envía automáticamente).
 
 ## Estructura del proyecto
 
@@ -164,8 +164,9 @@ npm run test:e2e     # usa .data/e2e.json y el build de producción en el puerto
 
 Resumen (detalle en [`DEPLOY_CHECKLIST.md`](DEPLOY_CHECKLIST.md)):
 
-1. Sube el repo a GitHub e impórtalo en Vercel (framework Next.js, build `npm run build`).
-2. Configura las variables de entorno de producción.
-3. Aplica migraciones y seed en Supabase y configura las Redirect URLs.
-4. Configura el webhook de AllPays apuntando a `https://TU-DOMINIO/api/payments/allpays/webhook`.
-5. Verifica `/m/demo`, crea un pedido real, comprueba el panel y el pago de prueba.
+1. Sube el repo a GitHub e instala `@opennextjs/cloudflare` + Wrangler (ya incluidos).
+2. Ejecuta `npm run cf:build` y `npm run cf:deploy` (o conecta el repo a Workers Builds).
+3. Configura las variables de entorno y secretos en Cloudflare (Workers → Settings → Variables and Secrets).
+4. Aplica migraciones y seed en Supabase y configura las Redirect URLs.
+5. Configura el webhook de AllPays apuntando a `https://TU-DOMINIO/api/payments/allpays/webhook`.
+6. Verifica `/m/demo`, crea un pedido real, comprueba el panel y el pago de prueba.

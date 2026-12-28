@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { getCurrentUser } from '@/lib/auth';
 import { getStore } from '@/lib/data';
 import { can, effectivePlan, planLimits } from '@/lib/plans';
@@ -36,10 +35,12 @@ async function getCtx(): Promise<Ctx | null> {
 
 const NO_SESSION: ActionResult<never> = { ok: false, error: 'Tu sesión expiró. Vuelve a iniciar sesión.' };
 
-function revalidateAll(slug?: string, oldSlug?: string) {
-  revalidatePath('/dashboard', 'layout');
-  if (slug) revalidatePath(`/m/${slug}`);
-  if (oldSlug && oldSlug !== slug) revalidatePath(`/m/${oldSlug}`);
+// Las vistas del panel y el menú público son `force-dynamic` (siempre leen datos
+// frescos), así que no hace falta invalidar caché tras cada mutación. Evitarlo
+// mantiene el despliegue en Cloudflare sin tag cache ni colas de revalidación.
+function revalidateAll(_slug?: string, _oldSlug?: string) {
+  void _slug;
+  void _oldSlug;
 }
 
 function errMessage(err: unknown) {
@@ -675,7 +676,6 @@ export async function addStaffAction(input: { email: string; role: 'manager' | '
   if (staff.some((s) => (s.email ?? '').toLowerCase() === email)) return { ok: false, error: 'Ese correo ya está en tu equipo.' };
   const role = input.role === 'manager' ? 'manager' : 'staff';
   await ctx.store.addStaff({ business_id: ctx.business.id, email, role });
-  revalidatePath('/dashboard', 'layout');
   return { ok: true };
 }
 
@@ -685,6 +685,5 @@ export async function removeStaffAction(staffId: string): Promise<ActionResult> 
   const staff = await ctx.store.listStaff(ctx.business.id);
   if (!staff.some((s) => s.id === staffId)) return { ok: false, error: 'Miembro no encontrado.' };
   await ctx.store.deleteStaff(staffId);
-  revalidatePath('/dashboard', 'layout');
   return { ok: true };
 }

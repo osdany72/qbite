@@ -1,80 +1,53 @@
-# Checklist de despliegue — Qbite
+# Checklist de despliegue — Qbite (Cloudflare Workers)
 
-Estado de cada punto: `[x]` hecho y verificado en este repo, `[ ]` pendiente de que el dueño del proyecto lo ejecute (requiere cuentas/credenciales reales).
+Estado: `[x]` hecho y verificado, `[ ]` pendiente del dueño del proyecto (requiere cuentas/credenciales reales).
 
-> Regla: los secretos se escriben **solo** en Vercel → Settings → Environment Variables (Production) o en `.env.local` (nunca en git, chat o capturas). Si un secreto se compartió por chat, rótalo antes de producción.
+> Regla: los secretos se escriben **solo** en Cloudflare → Workers → Settings → Variables and Secrets o en `.env.local` (nunca en git, chat o capturas). Si un secreto se compartió por chat, rótalo antes de producción.
 
 ## 1. Repositorio
-
-- [ ] Instalar Git (no está instalado en la máquina de desarrollo: `git --version` falla).
-- [ ] `git init` en `qbite-next`, crear repo en GitHub y subir `main`.
-- [ ] Comprobar que `.env.local`, `.data/`, `node_modules/`, `.next/`, `public/sw.js` y `public/workbox-*.js` no se suben (`.gitignore` ya los excluye).
+- [x] Git instalado y `git init -b main` en `qbite-next`.
+- [x] Repo creado en GitHub (`osdany72/qbite`) y `main` subido.
+- [x] `.gitignore` excluye `.env.local`, `.data/`, `node_modules/`, `.next/`, `.open-next/`, `.wrangler/`, `public/sw.js`, `public/workbox-*.js`, `test-results/`, `playwright-report/`, `cloudflare-env.d.ts`.
 
 ## 2. Supabase
+- [x] Proyecto `qbite` creado (ref `esrhmbjatiohxwenemep`, región us-west-2, plan free).
+- [x] Migraciones `0001_init.sql` (con `set/reset check_function_bodies`) y `0002_storage.sql` aplicadas; 15 tablas y 22 políticas RLS; bucket `menu-images`.
+- [x] `seed.sql` aplicado: negocio demo Sabor Criollo (premium/lifetime/publicado), 13 productos, cupón `BIENVENIDO`, 2 zonas, 2 pedidos, 1 staff, analíticas 14 días.
+- [x] GRANTs añadidos a las tablas y secuencias para `anon`, `authenticated`, `service_role` (RLS sigue protegiendo filas).
+- [x] Auth configurado: Site URL `https://qbite.taru-proxy-osd.workers.dev`, Redirect URLs incluyen localhost y la URL de producción.
+- [x] Variables en Cloudflare: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (secret).
 
-- [ ] Crear proyecto en https://supabase.com/dashboard (región más cercana).
-- [ ] En **SQL Editor**, ejecutar en orden:
-  1. `supabase/migrations/0001_init.sql`
-  2. `supabase/migrations/0002_storage.sql`
-  3. (Opcional, solo para demo) `supabase/seed.sql`
-- [ ] Verificar en **Table Editor** que existen `businesses`, `menus`, `sections`, `products`, `orders`, `order_items`, `coupons`, `shipping_zones`, `staff_members`, `analytics_events`, `payment_requests`, `payment_transactions` y el bucket `menu-images` en Storage.
-- [ ] En **Authentication → URL Configuration**:
-  - Site URL: `https://TU-DOMINIO`
-  - Redirect URLs: `https://TU-DOMINIO/auth/callback`, `http://localhost:4173/auth/callback`
-- [ ] En **Authentication → Email Templates** (Magic Link): revisar que el enlace use `{{ .ConfirmationURL }}` y que el remitente sea válido (o configurar SMTP propio).
-- [ ] Copiar a Vercel (Production): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
-
-## 3. Vercel
-
-- [ ] Importar el repo de GitHub en https://vercel.com/new (Framework: Next.js; Build: `npm run build`; Install: `npm install`).
-- [ ] Variables de entorno de producción:
-  - `NEXT_PUBLIC_APP_URL=https://TU-DOMINIO`
-  - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-  - `ALLPAYS_PAYMENT_ID_*` y `ALLPAYS_PAYMENT_SECRET_*` de los 6 links
-  - `ALLPAYS_SIGNATURE_HEADER=X-AllPays-Signature`, `ALLPAYS_SIGNATURE_PAYLOAD=auto` (ajustar al formato real confirmado), `ALLPAYS_VERIFY_AMOUNT=false`
-  - `CRON_SECRET` (generar con `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
-  - `RESEND_API_KEY` y `EMAIL_FROM` (dominio verificado en Resend)
-  - `ADMIN_EMAIL` (opcional)
-- [ ] Deploy. Anotar la URL `https://TU-DOMINIO`.
-- [ ] Verificar que el cron aparece en Vercel → Settings → Cron Jobs: `/api/cron/plan-reminders` todos los días a las 13:00 UTC.
-- [ ] (No requiere acción) `vercel.json` ya define el cron y cabeceras de seguridad.
+## 3. Cloudflare Workers
+- [x] `@opennextjs/cloudflare@1.21.2` + `wrangler@4.177.0` instalados.
+- [x] `wrangler.jsonc`, `open-next.config.ts` (caché estático de solo lectura) y `custom-worker.ts` (cron scheduled) añadidos.
+- [x] `public/_headers` con caché de assets estáticos y cabeceras de seguridad.
+- [x] Secretos subidos con `wrangler secret bulk`: `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`.
+- [x] Variables de producción en `wrangler.jsonc` (`vars`): AllPays IDs, signature config, `NEXT_PUBLIC_APP_URL`, `ALLPAYS_WEBHOOK_BASE_URL`, `EMAIL_FROM`, `ADMIN_EMAIL`.
+- [x] Desplegado con `npm run cf:deploy` → `https://qbite.taru-proxy-osd.workers.dev` (Version ID `cd15e254-fa43-47ee-871e-99a1414f12de`).
+- [x] Cron Trigger configurado: `0 13 * * *` (13:00 UTC) ejecuta `/api/cron/plan-reminders` vía `scheduled` handler.
+- [ ] (Opcional) Dominio propio: añadir custom domain al Worker y actualizar `NEXT_PUBLIC_APP_URL`, Site URL de Supabase, webhook de AllPays y `businesses.custom_domain`.
 
 ## 4. AllPays
+- [x] 6 links de pago configurados (`ALLPAYS_PAYMENT_ID_*`).
+- [ ] Configurar la URL de notificación en cada link: `https://qbite.taru-proxy-osd.workers.dev/api/payments/allpays/webhook`.
+- [ ] Subir los `ALLPAYS_PAYMENT_SECRET_*` como secrets del Worker (hoy están en blanco).
+- [ ] Confirmar en el panel de AllPays el nombre del parámetro de estado (`status`/`state`/…) y el formato exacto de `X-AllPays-Signature`; fijar `ALLPAYS_SIGNATURE_PAYLOAD`.
+- [ ] Confirmar que AllPays reenvía `ref` o que se resuelve por `pay_request_hash`.
+- [ ] Probar con un pago real pequeño: 401 con firma inválida, 200 con firma válida, activación del plan, fila en `payment_transactions`, idempotencia al reenviar.
 
-- [ ] En cada uno de los 6 links de pago (Normal/Premium × mensual/anual/pago único), configurar la URL de notificación:
-  `https://TU-DOMINIO/api/payments/allpays/webhook`
-- [ ] Confirmar en la documentación/panel de AllPays:
-  - nombre del parámetro de estado para pago exitoso (la app acepta `status`, `state`, `payment_status`, `result`, `estado`…);
-  - qué contenido firma `X-AllPays-Signature` y fijar `ALLPAYS_SIGNATURE_PAYLOAD` (`query`, `raw_body`, etc.);
-  - si AllPays reenvía el parámetro `ref` en el webhook (si no, la app resuelve por `pay_request_hash` o por la solicitud pendiente más reciente del link).
-- [ ] Probar con un pago real pequeño (o sandbox si existe):
-  - [ ] El webhook responde `401` si se envía una firma inválida.
-  - [ ] El webhook responde `200` y el negocio pasa al plan correcto (`plan`, `plan_billing`, `plan_expires_at`, `lifetime`).
-  - [ ] Se crea la fila en `payment_transactions` con estado `paid`.
-  - [ ] Reenviar el mismo webhook no extiende el plan dos veces (idempotencia).
-  - [ ] Un pago fallido queda en `payment_transactions` como `failed` y no cambia el plan.
-
-## 5. Verificación funcional en producción (HTTPS)
-
-- [ ] `GET https://TU-DOMINIO/` → 200, precios correctos ($10/$90/$149, $25/$225/$399), capturas reales visibles.
-- [ ] `GET https://TU-DOMINIO/m/demo` → 200 (si se aplicó el seed) o crear un negocio real desde `/onboarding`.
-- [ ] Registrar un negocio nuevo con enlace mágico real (correo recibido → `/auth/callback` → `/onboarding`).
-- [ ] Crear un pedido desde el menú: se guarda en Supabase (`orders` + `order_items`) y el botón abre `wa.me` con el mensaje estructurado.
-- [ ] El pedido aparece en `/dashboard/orders`; cambiar estado y recargar.
-- [ ] Descargar el QR PNG desde `/dashboard/qr`.
-- [ ] Probar los 6 botones de pago con las variables configuradas: cada uno redirige a `https://allpays.co/pay?payment_id=...`.
-- [ ] Cron manual autorizado: `curl -H "Authorization: Bearer $CRON_SECRET" https://TU-DOMINIO/api/cron/plan-reminders` → `{ ok: true, scanned, outcomes }`.
-- [ ] Configurar un negocio de prueba con vencimiento a 7 días y otro vencido para comprobar correo y degradación (luego restaurar).
+## 5. Verificación funcional (HTTPS) — realizada
+- [x] `GET https://qbite.taru-proxy-osd.workers.dev/` → 200, precios oficiales, capturas reales.
+- [x] `GET /m/demo` → 200, negocio Sabor Criollo con 13 productos.
+- [x] Pedido real creado en Supabase (`orders` + `order_items`) y respuesta con `wa.me/5355123456?text=...` estructurado (luego limpiado).
+- [x] `GET /api/cron/plan-reminders` sin auth → 401; con `Authorization: Bearer <CRON_SECRET>` → 200 (`scanned: 0`).
+- [x] Webhook con firma inválida → 401.
+- [x] Cron Trigger probado en local (`wrangler dev`) con el handler `scheduled`: respuesta 200.
+- [ ] Registrar un negocio nuevo con enlace mágico real (correo → `/auth/callback` → `/onboarding`).
+- [ ] Descargar QR PNG desde `/dashboard/qr` en producción.
+- [ ] Probar los 6 botones de pago (redirigen a `https://allpays.co/pay?payment_id=...`).
 - [ ] Lighthouse móvil ≥ 80 en `/` (Performance, Accessibility, Best Practices, SEO).
 
-## 6. Dominio propio (opcional)
-
-- [ ] Añadir dominio en Vercel → Domains y actualizar `NEXT_PUBLIC_APP_URL`.
-- [ ] Actualizar Site URL / Redirect URLs en Supabase y la URL del webhook en AllPays si cambia el dominio.
-- [ ] Para dominios personalizados de clientes Premium: apuntar CNAME a Vercel y registrar el dominio en `businesses.custom_domain`.
-
-## 7. Post-despliegue
-
-- [ ] Rotar cualquier secreto que se haya pegado en un chat.
-- [ ] Revisar logs de Vercel → Functions para `[allpays]` y `[cron]`.
-- [ ] Programar revisión mensual de `payment_requests` en `pending` (posibles pagos sin webhook).
+## 6. Post-despliegue
+- [ ] Rotar cualquier secreto compartido por chat (contraseña de DB, service role, CRON_SECRET).
+- [ ] Revisar logs del Worker (`wrangler tail` o dashboard) para `[allpays]` y `[cron]`.
+- [ ] Programar revisión mensual de `payment_requests` en `pending`.

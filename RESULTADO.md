@@ -53,26 +53,20 @@
 
 ### Pruebas
 - [x] 103 tests unitarios (Vitest) pasando: planes, pedidos, pagos, recordatorios, analíticas, AllPays.
-- [ ] E2E (Playwright): los tests están escritos (22 tests en `tests/e2e/`). La configuración ahora usa Microsoft Edge (`channel: 'msedge'`) en lugar de Chromium. Para ejecutarlos:
-  1. Asegúrate de tener Microsoft Edge instalado (viene preinstalado en Windows 10/11).
-  2. Si Edge no está instalado, descárgalo desde: https://www.microsoft.com/edge
-  3. Ejecuta:
-     ```bash
-     npm run build
-     npm run test:e2e
-     ```
-  Los tests cubren: landing + precios, flujo completo de pedido en `/m/demo` con WhatsApp, panel (login demo, pedidos, QR, plan, crecimiento, ajustes, menú, logout) y APIs (control de acceso, validaciones, webhook, cron).
+- [x] E2E (Playwright): **22/22 pasando** con Microsoft Edge (`channel: 'msedge'`). Cubren landing + precios, flujo completo de pedido en `/m/demo` con WhatsApp, panel (login demo, pedidos, QR, plan, crecimiento, ajustes, menú, logout) y APIs (control de acceso, validaciones, webhook, cron).
 
-## Pendiente de usuario (requiere cuentas/credenciales)
+## Despliegue (completado en Cloudflare)
 
-- [ ] Git no está instalado; Supabase CLI npm package roto en esta máquina. Usar SQL Editor de Supabase y Vercel Dashboard.
-- [ ] Crear proyecto Supabase, aplicar migraciones y seed, configurar Redirect URLs.
-- [ ] Importar repo en Vercel y configurar variables de entorno.
-- [ ] Configurar webhook en AllPays y confirmar formato de firma/estado.
-- [ ] Generar `CRON_SECRET` y configurar Resend.
-- [ ] Capturar screenshots reales para la landing (`public/screenshots/menu-demo-mobile.png`, `dashboard-desktop.png`) — las imágenes no existen todavía.
+- [x] Git instalado y repo subido a GitHub (`osdany72/qbite`).
+- [x] Proyecto Supabase `qbite` creado, migraciones + seed + GRANTs aplicados, Auth configurado.
+- [x] Desplegado en Cloudflare Workers (`@opennextjs/cloudflare`) → `https://qbite.taru-proxy-osd.workers.dev`.
+- [x] Cron Trigger `0 13 * * *` programado y probado (`/api/cron/plan-reminders`).
+- [x] Capturas reales generadas (`public/screenshots/menu-demo-mobile.png`, `dashboard-desktop.png`).
+- [x] Smoke tests en producción: `/` 200, `/m/demo` 200, pedido real 201 + `wa.me`, webhook inválido 401, cron con/sin auth.
+- [ ] Configurar los `ALLPAYS_PAYMENT_SECRET_*` y la URL de notificación en AllPays; probar un pago real.
+- [ ] Configurar Resend (`RESEND_API_KEY`) y un dominio verificado para `EMAIL_FROM`.
+- [ ] (Opcional) Dominio propio: añadir custom domain al Worker y actualizar `NEXT_PUBLIC_APP_URL`, Site URL de Supabase y webhook de AllPays.
 - [ ] Ejecutar Lighthouse móvil ≥ 80.
-- [ ] Desplegar y verificar URL HTTPS + `/m/demo` + pedido real + webhook firmado + pago de prueba.
 
 ## Archivos de documentación
 

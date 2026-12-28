@@ -493,4 +493,16 @@ $$;
 revoke all on function public.decrement_product_stock(uuid, integer) from public;
 grant execute on function public.decrement_product_stock(uuid, integer) to service_role;
 
+-- ============================================================
+-- PRIVILEGIOS (GRANTs)
+-- Las políticas RLS filtran las filas; además hacen falta los privilegios de
+-- tabla para anon, authenticated y service_role (el service_role de Supabase
+-- tiene BYPASSRLS, pero también necesita GRANT sobre las tablas).
+-- ============================================================
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated, service_role;
+grant usage, select on all sequences in schema public to anon, authenticated, service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant usage, select on sequences to anon, authenticated, service_role;
+
 reset check_function_bodies;

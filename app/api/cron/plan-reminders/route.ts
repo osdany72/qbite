@@ -10,9 +10,10 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /**
- * Cron diario (vercel.json): avisa a 7, 3 y 1 día del vencimiento del plan y
- * degrada a Free el día del vencimiento.
- * Protegido con CRON_SECRET (Vercel Cron lo envía como Bearer automáticamente).
+ * Cron diario (Cloudflare Cron Trigger, ver wrangler.jsonc + custom-worker.ts):
+ * avisa a 7, 3 y 1 día del vencimiento del plan y degrada a Free el día del
+ * vencimiento. Protegido con CRON_SECRET (el scheduled handler lo envía como
+ * Bearer; también puede invocarse manualmente con la misma cabecera).
  */
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
     const local = !(isSupabaseConfigured() && hasServiceRole());
     if (!local) {
       return NextResponse.json(
-        { ok: false, error: 'cron_not_configured', hint: 'Configura CRON_SECRET en Vercel' },
+        { ok: false, error: 'cron_not_configured', hint: 'Configura CRON_SECRET como secret del Worker' },
         { status: 503 }
       );
     }
