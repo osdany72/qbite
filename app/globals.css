@@ -1,0 +1,388 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Tokens de la interfaz (panel, landing, login).
+   El menú público NO usa estos tokens: tiene su propio tema
+   para que el toggle claro/oscuro del panel nunca lo cambie.
+   ============================================================ */
+:root {
+  color-scheme: light;
+  --font-ui: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+
+  --paper: 255 248 242;
+  --card: 255 255 255;
+  --sand: 246 233 222;
+  --ink: 30 20 16;
+  --ink-2: 61 44 36;
+  --muted: 116 99 89;
+  --line: 234 221 211;
+
+  --brand: 201 60 22;
+  --brand-fg: 255 255 255;
+  --accent: 184 50 15;
+  --accent-soft: 255 233 223;
+
+  --gold-soft: 255 243 220;
+  --gold-deep: 138 90 18;
+  --green-soft: 228 246 234;
+}
+
+.dark {
+  color-scheme: dark;
+  --paper: 20 16 14;
+  --card: 30 24 20;
+  --sand: 43 33 27;
+  --ink: 248 241 234;
+  --ink-2: 228 214 203;
+  --muted: 176 160 148;
+  --line: 58 45 38;
+
+  --brand: 255 122 85;
+  --brand-fg: 30 20 16;
+  --accent: 255 150 114;
+  --accent-soft: 58 32 24;
+
+  --gold-soft: 51 38 15;
+  --gold-deep: 245 200 130;
+  --green-soft: 18 48 31;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+}
+
+::selection {
+  background: rgb(var(--accent-soft));
+  color: rgb(var(--ink));
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--brand));
+  outline-offset: 2px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-card;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition-colors disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-brand text-brand-fg hover:bg-brand/90;
+  }
+  .btn-secondary {
+    @apply btn border border-line bg-card text-ink hover:bg-sand;
+  }
+  .btn-ghost {
+    @apply btn text-ink-2 hover:bg-sand;
+  }
+  .btn-danger {
+    @apply btn border border-red-300 bg-card text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40;
+  }
+  .btn-sm {
+    @apply min-h-[38px] px-3.5 text-[13px];
+  }
+
+  .input {
+    @apply flex min-h-[44px] w-full rounded-xl border border-line bg-card px-3.5 py-2 text-sm text-ink shadow-sm placeholder:text-muted focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .textarea {
+    @apply input min-h-[96px] py-2.5 leading-relaxed;
+  }
+  .label {
+    @apply mb-1.5 block text-[13px] font-bold text-ink-2;
+  }
+  .hint {
+    @apply text-xs leading-relaxed text-muted;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide;
+  }
+  .section-label {
+    @apply text-[11px] font-extrabold uppercase tracking-[0.16em] text-muted;
+  }
+}
+
+/* ============================================================
+   Menú público: tema propio e independiente del panel.
+   NUNCA usa los tokens --paper/--ink del panel; el toggle
+   claro/oscuro del panel no afecta el contenido del menú.
+   ============================================================ */
+.menu-root {
+  background-color: var(--m-bg);
+  color: var(--m-text);
+  color-scheme: light;
+  font-family: var(--font-ui);
+}
+.menu-root[data-menu-theme='oscuro'],
+.menu-root[data-menu-theme='brasas'] {
+  color-scheme: dark;
+}
+.menu-root h1,
+.menu-root h2,
+.menu-root h3,
+.menu-root .m-display {
+  font-family: var(--font-display);
+}
+.m-card {
+  background-color: var(--m-surface);
+  border: 1px solid var(--m-border);
+  border-radius: 1.25rem;
+}
+.m-card-soft {
+  background-color: var(--m-surface-2);
+  border: 1px solid var(--m-border);
+  border-radius: 1.25rem;
+}
+.m-muted {
+  color: var(--m-muted);
+}
+.m-accent {
+  color: var(--m-accent);
+}
+.m-border {
+  border-color: var(--m-border);
+}
+.m-btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  background-color: var(--m-accent);
+  color: var(--m-accent-fg);
+  border: 1px solid var(--m-accent);
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+.m-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.m-btn:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.m-btn-outline {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  background-color: var(--m-surface);
+  color: var(--m-text);
+  border: 1px solid var(--m-border);
+  transition: background-color 0.15s ease;
+}
+.m-btn-outline:hover:not(:disabled) {
+  background-color: var(--m-surface-2);
+}
+.m-btn-outline:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.m-btn-soft {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background-color: var(--m-accent-soft);
+  color: var(--m-accent-strong);
+  border: 1px solid var(--m-border);
+  transition: filter 0.15s ease;
+}
+.m-btn-soft:hover:not(:disabled) {
+  filter: brightness(0.97);
+}
+.m-btn-soft:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.m-input {
+  display: flex;
+  min-height: 44px;
+  width: 100%;
+  border-radius: 0.85rem;
+  border: 1px solid var(--m-border);
+  background-color: var(--m-surface);
+  color: var(--m-text);
+  padding: 0.55rem 0.85rem;
+  font-size: 0.875rem;
+  outline: none;
+}
+.m-input::placeholder {
+  color: var(--m-muted);
+  opacity: 0.85;
+}
+.m-input:focus {
+  border-color: var(--m-accent);
+  box-shadow: 0 0 0 3px var(--m-accent-ring);
+}
+.m-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background-color: var(--m-surface-2);
+  color: var(--m-text);
+  border: 1px solid var(--m-border);
+  white-space: nowrap;
+}
+.m-chip-active {
+  background-color: var(--m-accent);
+  color: var(--m-accent-fg);
+  border-color: var(--m-accent);
+}
+.m-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  padding: 0.18rem 0.55rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background-color: var(--m-accent);
+  color: var(--m-accent-fg);
+}
+.m-badge-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  padding: 0.18rem 0.55rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background-color: transparent;
+  color: var(--m-accent-strong);
+  border: 1px solid var(--m-accent-strong);
+}
+.m-divider {
+  border-color: var(--m-border);
+}
+.m-hero-overlay {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m-bg) 25%, transparent) 0%, color-mix(in srgb, var(--m-bg) 72%, transparent) 55%, var(--m-bg) 100%);
+}
+.m-radio {
+  accent-color: var(--m-accent);
+}
+.menu-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+.menu-scroll::-webkit-scrollbar-thumb {
+  background: var(--m-border);
+  border-radius: 999px;
+}
+.menu-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--m-border) transparent;
+}
+
+/* Scrollbar discreto */
+.thin-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgb(var(--line));
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ============================================================
+   Impresión térmica / PDF (pedidos y reportes)
+   ============================================================ */
+.print-only {
+  display: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .print-sheet {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    color: #000;
+    background: #fff;
+  }
+  .print-ticket {
+    width: 72mm;
+    margin: 0;
+    padding: 2mm 1mm;
+    font-family: 'Courier New', ui-monospace, monospace;
+    font-size: 12px;
+    line-height: 1.35;
+    color: #000;
+    background: #fff;
+  }
+  @page {
+    margin: 6mm;
+  }
+  @page ticket {
+    size: 80mm auto;
+    margin: 2mm;
+  }
+  .print-ticket-page {
+    page: ticket;
+  }
+}

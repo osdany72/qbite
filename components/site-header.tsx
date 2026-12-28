@@ -1,0 +1,50 @@
+import Link from 'next/link';
+import { ThemeToggle } from '@/components/theme-provider';
+import { getCurrentUser } from '@/lib/auth';
+
+export function Logo({ className = '' }: { className?: string }) {
+  return (
+    <Link href="/" className={`flex items-center gap-2.5 text-lg font-black tracking-tight text-ink ${className}`}>
+      <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-base font-black text-brand-fg" aria-hidden>
+        Q
+      </span>
+      <span>
+        Qbite
+      </span>
+    </Link>
+  );
+}
+
+export async function SiteHeader() {
+  const user = await getCurrentUser().catch(() => null);
+  return (
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/90 backdrop-blur">
+      <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-4 px-5">
+        <Logo />
+        <nav className="hidden items-center gap-7 text-sm font-bold text-ink-2 md:flex" aria-label="Principal">
+          <Link href="/#como-funciona" className="hover:text-accent">Cómo funciona</Link>
+          <Link href="/#funciones" className="hover:text-accent">Funciones</Link>
+          <Link href="/#planes" className="hover:text-accent">Planes</Link>
+          <Link href="/m/demo" className="hover:text-accent">Demo</Link>
+        </nav>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          {user ? (
+            <Link href="/dashboard" className="btn-primary btn-sm">
+              Ir a mi panel
+            </Link>
+          ) : (
+            <>
+              <Link href="/login" className="btn-ghost btn-sm hidden sm:inline-flex">
+                Entrar
+              </Link>
+              <Link href="/login" className="btn-primary btn-sm">
+                Crear mi menú
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}

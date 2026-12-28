@@ -1,0 +1,141 @@
+﻿import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { PublicMenu, type PublicMenuFeatures } from '@/components/menu/public-menu';
+import { getStore } from '@/lib/data';
+import { menuCssVars } from '@/lib/menu-themes';
+import { can, effectivePlan } from '@/lib/plans';
+import { isOpenNow } from '@/lib/utils';
+import { appUrl } from '@/lib/env';
+
+export const dynamic = 'force-dynamic';
+
+interface PageProps {
+  params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const store = getStore();
+  const business = await store.getBusinessBySlug(slug.trim().toLowerCase());
+  if (!business || !business.published) {
+    return { title: 'Menú no encontrado', robots: { index: false, follow: false } };
+  }
+  const title = `${business.name} — Menú y pedidos por WhatsApp`;
+  const description =
+    business.welcome_message ??
+    `Mira el menú de ${business.name}, arma tu pedido y envíalo por WhatsApp${business.address ? ` · ${business.address}` : ''}.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `${appUrl()}/m/${business.slug}` },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      locale: 'es_ES',
+      siteName: business.name,
+      url: `/m/${business.slug}`,
+    },
+    twitter: { card: 'summary_large_image', title, description },
+    robots: { index: true, follow: true },
+  };
+}
+
+const ALLOWED_THEMES = new Set(['clasico', 'oscuro', 'elegante', 'minimal', 'brasas']);
+
+export default async function PublicMenuPage({ params }: PageProps) {
+  const { slug } = await params;
+  const store = getStore();
+  const business = await store.getBusinessBySlug(slug.trim().toLowerCase());
+  if (!business || !business.published) notFound();
+
+  const plan = effectivePlan(business);
+  const [menus, allProducts, zones, sections] = await Promise.all([
+    store.listMenus(business.id),
+    store.listProducts(business.id),
+    store.listZones(business.id),
+    store.listSections(business.id),
+  ]);
+
+  const activeMenu = menus.find((m) => m.is_active) ?? menus[0] ?? null;
+  const menuId = activeMenu?.id ?? null;
+  // Solo productos visibles del menú activo.
+  const products = allProducts
+    .filter((p) => p.available !== false && (menuId ? p.menu_id === menuId : true))
+    .sort((a, b) => a.position - b.position);
+  const menuSections = sections
+    .filter((s) => (menuId ? s.menu_id === menuId || s.menu_id === null : true))
+    .sort((a, b) => a.position - b.position);
+
+  const hoursActive = can('hours', plan) && business.hours_enabled;
+  const open = isOpenNow({ ...business, hours_enabled: hoursActive });
+
+  const features: PublicMenuFeatures = {
+    watermark: plan === 'free',
+    scheduled: can('scheduled_orders', plan),
+    shippingZones: can('shipping_zones', plan),
+    coupons: can('coupons', plan),
+  };
+
+  const theme = ALLOWED_THEMES.has(business.theme) ? business.theme : 'clasico';
+  const brandColor = can('brand_custom', plan) ? business.brand_color : null;
+  const logoUrl = can('brand_custom', plan) ? business.logo_url : null;
+  const heroImage = products.find((p) => p.image_url)?.image_url ?? '/demo/hero.jpg';
+
+  const vars = menuCssVars(theme, brandColor);
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Restaurant',
+    name: business.name,
+    url: `${appUrl()}/m/${business.slug}`,
+    ...(business.address ? { address: { '@type': 'PostalAddress', streetAddress: business.address } } : {}),
+    ...(business.phone ? { telephone: business.phone } : {}),
+    ...(business.welcome_message ? { description: business.welcome_message } : {}),
+    hasMenu: `${appUrl()}/m/${business.slug}`,
+  };
+
+  return (
+    <div
+      className="menu-root min-h-screen"
+      style={{ ...vars, backgroundColor: 'var(--m-bg)', color: 'var(--m-text)' }}
+      data-menu-theme={theme}
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
+      <PublicMenu
+        business={{
+          name: business.name,
+          slug: business.slug,
+          logoUrl,
+          theme,
+          brandColor,
+          whatsapp: business.whatsapp,
+          phone: business.phone,
+          address: business.address,
+          mapUrl: business.map_url,
+          welcomeMessage: business.welcome_message,
+          deliveryZone: business.delivery_zone,
+          deliveryCost: Number(business.delivery_cost) || 0,
+          deliveryMin: Number(business.delivery_min) || 0,
+          deliveryTime: business.delivery_time,
+          primaryCurrency: business.primary_currency,
+          secondaryEnabled: business.secondary_enabled,
+          secondaryCurrency: business.secondary_currency,
+          exchangeRate: Number(business.exchange_rate) || 1,
+          hoursActive,
+          openTime: (business.open_time || '').slice(0, 5),
+          closeTime: (business.close_time || '').slice(0, 5),
+          isOpen: open,
+        }}
+        heroImage={heroImage}
+        sections={menuSections}
+        products={products}
+        zones={features.shippingZones ? zones : []}
+        features={features}
+      />
+    </div>
+  );
+}

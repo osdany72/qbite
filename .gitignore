@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# production / pwa generados
+public/sw.js
+public/sw.js.map
+public/workbox-*.js
+public/workbox-*.js.map
+public/fallback-*.js
+
+# entorno y secretos (NUNCA commitear)
+.env
+.env*.local
+.env.production
+.env.vercel
+
+# datos locales / demo / tests
+.data/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# vercel
+.vercel
+
+# sistema
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
