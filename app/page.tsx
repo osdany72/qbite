@@ -121,7 +121,7 @@ export default async function HomePage({
             <img
               src="/demo/hero.jpg"
               alt=""
-              className="h-full w-full object-cover opacity-70 blur-sm"
+              className="h-full w-full object-cover opacity-80 blur-none"
               loading="eager"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-paper via-paper/60 to-transparent" />
@@ -193,10 +193,8 @@ export default async function HomePage({
                 </span>
               </div>
 
-              {/* Contorno dorado con separación */}
-              <div className="relative z-10 rounded-[62px] border-4 border-gold/90 bg-gold/5 p-2 shadow-[0_0_0_6px_rgba(212,168,75,0.12),0_30px_70px_-20px_rgba(212,168,75,0.35)]">
-                {/* Teléfono principal Samsung S26 */}
-                <div className="relative left-0 top-0 w-[292px] rotate-[-1deg] rounded-[52px] bg-gradient-to-b from-[#1f1f23] via-[#111115] to-[#050507] p-[10px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] [animation:float_6s_ease-in-out_infinite]">
+              {/* Teléfono principal Samsung S26 */}
+              <div className="relative z-10 left-0 top-0 w-[292px] rotate-[-1deg] rounded-[52px] bg-gradient-to-b from-[#1f1f23] via-[#111115] to-[#050507] p-[10px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] [animation:float_6s_ease-in-out_infinite]">
                   <span aria-hidden className="absolute -left-[3px] top-[110px] h-12 w-[3px] rounded-l-md bg-[#3a3a3e]" />
                   <span aria-hidden className="absolute -right-[3px] top-[90px] h-16 w-[3px] rounded-r-md bg-[#3a3a3e]" />
                   <div className="absolute left-1/2 top-[16px] z-10 h-[12px] w-[12px] -translate-x-1/2 rounded-full bg-black shadow-[inset_0_1px_2px_rgba(255,255,255,0.14)]" />
@@ -213,7 +211,6 @@ export default async function HomePage({
                     <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-transparent" />
                   </div>
                 </div>
-              </div>
 
               {/* Notificación flotante */}
               <div className="absolute -bottom-4 -left-2 hidden rounded-2xl border border-line bg-card/95 px-4 py-3 shadow-soft backdrop-blur sm:block [animation:float-soft_6s_ease-in-out_infinite_1.2s]">
@@ -240,7 +237,7 @@ export default async function HomePage({
         {/* CÓMO FUNCIONA */}
         <section id="como-funciona" className="relative isolate scroll-mt-24 overflow-hidden border-y border-line bg-card/60">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-            <img src="/demo/burgers.jpg" alt="" className="h-full w-full object-cover opacity-40 blur-sm" loading="lazy" />
+            <img src="/demo/burgers.jpg" alt="" className="h-full w-full object-cover opacity-50 blur-none" loading="lazy" />
             <div className="absolute inset-0 bg-gradient-to-r from-card via-card/85 to-card/40" />
           </div>
           <div className="relative z-10 mx-auto max-w-6xl px-5 py-16 lg:py-20">
@@ -273,7 +270,7 @@ export default async function HomePage({
         {/* FUNCIONES */}
         <section id="funciones" className="relative isolate scroll-mt-24 overflow-hidden">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-            <img src="/demo/pizza.jpg" alt="" className="h-full w-full object-cover opacity-40 blur-sm" loading="lazy" />
+            <img src="/demo/pizza.jpg" alt="" className="h-full w-full object-cover opacity-50 blur-none" loading="lazy" />
             <div className="absolute inset-0 bg-gradient-to-l from-paper via-paper/85 to-paper/40" />
           </div>
           <div className="relative z-10 mx-auto max-w-6xl px-5 py-16 lg:py-24">
@@ -340,7 +337,7 @@ export default async function HomePage({
         {/* PLANES */}
         <section id="planes" className="relative isolate scroll-mt-24 overflow-hidden border-y border-line bg-card/60">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-            <img src="/demo/cocktails.jpg" alt="" className="h-full w-full object-cover opacity-40 blur-sm" loading="lazy" />
+            <img src="/demo/cocktails.jpg" alt="" className="h-full w-full object-cover opacity-50 blur-none" loading="lazy" />
             <div className="absolute inset-0 bg-gradient-to-r from-card via-card/80 to-card/40" />
           </div>
           <div className="relative z-10 mx-auto max-w-6xl px-5 py-16 lg:py-24">
