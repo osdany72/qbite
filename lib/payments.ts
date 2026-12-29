@@ -20,7 +20,16 @@ export function canonicalQueryString(params: URLSearchParams): string {
 
 const PAYMENT_ID_KEYS = ['payment_id', 'paymentId'];
 const HASH_KEYS = ['pay_request_hash', 'payRequestHash', 'request_hash', 'hash'];
-const TXID_KEYS = ['txid', 'transaction_id', 'transactionId', 'provider_txid', 'id_transaccion', 'transaccion'];
+const TXID_KEYS = [
+  'txid',
+  'txid_out',
+  'txid_in',
+  'transaction_id',
+  'transactionId',
+  'provider_txid',
+  'id_transaccion',
+  'transaccion',
+];
 const STATUS_KEYS = ['status', 'state', 'payment_status', 'paymentStatus', 'result', 'status_pay', 'estado'];
 const REF_KEYS = [
   'ref',
@@ -34,6 +43,17 @@ const REF_KEYS = [
   'custom',
 ];
 const AMOUNT_KEYS = ['amount', 'amount_usd', 'total', 'total_amount', 'importe', 'monto'];
+/** Campos que AllPays añade al callback cuando el pago se completó. */
+const CALLBACK_EVIDENCE_KEYS = [
+  'pay_request_hash',
+  'amount_match_checkout',
+  'amount_match_merchant',
+  'txid_out',
+  'txid_in',
+  'received_amount',
+  'value_coin',
+  'coin',
+];
 
 const PAID_RE = /(^|[^a-z])(paid|payed|success|successful|approved|complete|completed|captured|succeeded|confirmed|pagado|aprobado|completado)([^a-z]|$)/;
 const FAILED_RE = /(^|[^a-z])(failed|failure|declined|error|cancelled|canceled|refunded|rejected|expired|voided|rechazado|fallido|cancelado|reembolsado)([^a-z]|$)/;
@@ -46,11 +66,18 @@ export function firstParam(params: URLSearchParams, keys: string[]): string | nu
   return null;
 }
 
-export function detectStatus(rawStatus: string | null): 'paid' | 'failed' | null {
-  if (!rawStatus) return null;
-  const value = rawStatus.toLowerCase().trim();
-  if (PAID_RE.test(value)) return 'paid';
-  if (FAILED_RE.test(value)) return 'failed';
+export function detectStatus(rawStatus: string | null, params?: URLSearchParams): 'paid' | 'failed' | null {
+  if (rawStatus) {
+    const value = rawStatus.toLowerCase().trim();
+    if (PAID_RE.test(value)) return 'paid';
+    if (FAILED_RE.test(value)) return 'failed';
+    return null;
+  }
+  // AllPays documenta que el callback solo se envía para pagos exitosos y que
+  // puede no incluir un parámetro `status`: llegan payment_id, pay_request_hash,
+  // txid_in/txid_out, amount_match_* y value_coin. Si hay evidencia de cobro,
+  // se considera pagado; si no, se ignora (p. ej. un POST de prueba sin estado).
+  if (params && CALLBACK_EVIDENCE_KEYS.some((key) => (params.get(key) ?? '').trim() !== '')) return 'paid';
   return null;
 }
 
@@ -83,10 +110,21 @@ async function resolveRequest(
     hash: string | null;
     paymentId: string;
     entry: { plan: string; billing: string };
+    /** Solicitud única asociada al payment_id cuando el link es dinámico. */
+    linkedRequest?: PaymentRequest | null;
     log: (msg: string, data?: unknown) => void;
   }
 ): Promise<PaymentRequest | null> {
-  const { ref, hash, paymentId, entry, log } = opts;
+  const { ref, hash, paymentId, entry, linkedRequest, log } = opts;
+  if (linkedRequest) {
+    const sameLink =
+      linkedRequest.provider_payment_id === paymentId &&
+      linkedRequest.plan === entry.plan &&
+      linkedRequest.billing === entry.billing;
+    if (sameLink) return linkedRequest;
+    log('[allpays] WARNING: la solicitud del link dinámico no coincide con plan/billing', { paymentId, ref });
+    return null;
+  }
   if (ref) {
     const byRef = await store.getPaymentRequest(ref);
     if (byRef) {
@@ -168,8 +206,17 @@ export async function processAllPaysWebhook(
   const paymentId = firstParam(params, PAYMENT_ID_KEYS);
   if (!paymentId) return { status: 400, body: { ok: false, error: 'missing_payment_id' } };
 
-  const secret = findSecretByPaymentId(paymentId);
-  const entry = findEntryByPaymentId(paymentId);
+  let secret = findSecretByPaymentId(paymentId);
+  let entry: { plan: string; billing: string } | null = findEntryByPaymentId(paymentId);
+  let linkedRequest: PaymentRequest | null = null;
+  if (!secret) {
+    // Link dinámico: el secreto pertenece solo a esta compra.
+    secret = await store.findPaymentLinkSecret(paymentId);
+    if (secret) {
+      linkedRequest = await store.getPaymentRequestByProviderPaymentId(paymentId);
+      if (linkedRequest) entry = { plan: linkedRequest.plan, billing: linkedRequest.billing };
+    }
+  }
   if (!secret || !entry) {
     log('[allpays] payment_id desconocido o sin secret configurado', { paymentId });
     return { status: 401, body: { ok: false, error: 'invalid_payment_id' } };
@@ -177,8 +224,8 @@ export async function processAllPaysWebhook(
 
   const payloads = payloadsForMode(signatureMode(), rawBody, params, rawQuery);
   if (timestamp) {
-    // Firma documentada por AllPays: timestamp + "\\n" + query canónica (parámetros ordenados y codificados).
-    payloads.push(`${timestamp}\\n${canonicalQueryString(params)}`);
+    // Firma documentada por AllPays: timestamp + salto de línea + query canónica (ordenada y codificada).
+    payloads.push(`${timestamp}\n${canonicalQueryString(params)}`);
   }
   if (!verifyAllPaysSignature({ secret, signature: input.signature, payloads })) {
     log('[allpays] firma inválida', { paymentId });
@@ -186,7 +233,7 @@ export async function processAllPaysWebhook(
   }
 
   const rawStatus = firstParam(params, STATUS_KEYS);
-  const status = detectStatus(rawStatus);
+  const status = detectStatus(rawStatus, params);
   if (!status) {
     log('[allpays] estado desconocido; no se modifica nada', { paymentId, status: rawStatus });
     return { status: 200, body: { ok: true, received: true, ignored: 'unknown_status' } };
@@ -196,21 +243,42 @@ export async function processAllPaysWebhook(
   const txid = firstParam(params, TXID_KEYS);
   const ref = firstParam(params, REF_KEYS);
 
-  const request = await resolveRequest(store, { ref, hash, paymentId, entry, log });
+  const request = await resolveRequest(store, { ref, hash, paymentId, entry, linkedRequest, log });
   if (!request) {
     log('[allpays] no se encontró payment_request para el webhook', { paymentId, ref, hash, status });
     return { status: 200, body: { ok: false, received: true, error: 'payment_request_not_found' } };
   }
 
-  // Verificación opcional de importe (activar con ALLPAYS_VERIFY_AMOUNT=true cuando se conozca el formato).
-  const amountRaw = firstParam(params, AMOUNT_KEYS);
-  if (amountRaw !== null) {
-    const paidAmount = Number(amountRaw.replace(',', '.'));
-    const expected = Number(request.amount);
-    if (Number.isFinite(paidAmount) && Math.abs(paidAmount - expected) > 0.01) {
-      log('[allpays] importe no coincide con la solicitud', { paymentId, paidAmount, expected });
-      if (process.env.ALLPAYS_VERIFY_AMOUNT === 'true') {
-        return { status: 200, body: { ok: false, received: true, error: 'amount_mismatch' } };
+  // Validación de importe.
+  // 1) Campos documentados de AllPays: amount_match_checkout / amount_match_merchant.
+  //    Un pago underpaid NUNCA acredita el plan (aunque el intento figure como completed).
+  //    Overpaid o unknown se aceptan (unknown = falló la conversión de moneda).
+  const checkoutMatch = (firstParam(params, ['amount_match_checkout']) ?? '').toLowerCase();
+  const merchantMatch = (firstParam(params, ['amount_match_merchant']) ?? '').toLowerCase();
+  if (checkoutMatch === 'underpaid' || merchantMatch === 'underpaid') {
+    log('[allpays] pago insuficiente (underpaid); no se acredita el plan', {
+      paymentId,
+      requestId: request.id,
+      checkoutMatch,
+      merchantMatch,
+      expected: Number(request.amount),
+    });
+    return {
+      status: 200,
+      body: { ok: false, received: true, ignored: 'amount_mismatch', error: 'amount_mismatch' },
+    };
+  }
+  // 2) Respaldo para integraciones antiguas que envían `amount` sin amount_match_*.
+  if (!checkoutMatch && !merchantMatch) {
+    const amountRaw = firstParam(params, AMOUNT_KEYS);
+    if (amountRaw !== null) {
+      const paidAmount = Number(amountRaw.replace(',', '.'));
+      const expected = Number(request.amount);
+      if (Number.isFinite(paidAmount) && Math.abs(paidAmount - expected) > 0.01) {
+        log('[allpays] importe no coincide con la solicitud', { paymentId, paidAmount, expected });
+        if (process.env.ALLPAYS_VERIFY_AMOUNT === 'true') {
+          return { status: 200, body: { ok: false, received: true, error: 'amount_mismatch' } };
+        }
       }
     }
   }

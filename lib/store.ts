@@ -107,6 +107,11 @@ export interface DataStore {
   /** Solicitudes abiertas (pending o failed) de un link de pago, más recientes primero. */
   listOpenRequestsByProviderPaymentId(providerPaymentId: string, statuses?: PaymentStatus[]): Promise<PaymentRequest[]>;
   listPaymentRequests(businessId: string): Promise<PaymentRequest[]>;
+  /** Solicitud asociada a un payment_id (los links dinámicos son únicos por solicitud). */
+  getPaymentRequestByProviderPaymentId(providerPaymentId: string): Promise<PaymentRequest | null>;
+  /** Guarda el secreto de firma de un link dinámico; nunca se expone al cliente. */
+  savePaymentLinkSecret(paymentId: string, secret: string): Promise<void>;
+  findPaymentLinkSecret(paymentId: string): Promise<string | null>;
   findTransactionByHash(payRequestHash: string): Promise<PaymentTransaction | null>;
   findTransactionByTxId(txid: string): Promise<PaymentTransaction | null>;
   insertPaymentTransaction(input: NewPaymentTransaction): Promise<PaymentTransaction>;

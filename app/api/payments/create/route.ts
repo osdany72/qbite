@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { getStore } from '@/lib/data';
-import { getPaymentCheckoutUrl, getPaymentId } from '@/lib/allpays';
+import {
+  createAllPaysCheckoutLink,
+  getPaymentCheckoutUrl,
+  getPaymentId,
+  isDynamicCheckoutEnabled,
+} from '@/lib/allpays';
 import { planPrice } from '@/lib/plans';
 import type { Billing, Plan } from '@/lib/types';
 
@@ -12,8 +17,13 @@ const PLANS: Plan[] = ['free', 'normal', 'premium'];
 const BILLINGS: Billing[] = ['monthly', 'annual', 'once'];
 
 /**
- * Crea una solicitud de pago y devuelve la URL de AllPays con ?ref=<payment_request_id>.
- * El webhook usa ese ref (o el historial de la solicitud) para saber a quién acreditar el plan.
+ * Crea una solicitud de pago y devuelve la URL de checkout de AllPays.
+ *
+ * Producción usa un link dinámico por compra (POST /v1/payments) cuyo
+ * callback_url incluye ?ref=<payment_request_id>. AllPays conserva esos query
+ * params y los reenvía firmados al webhook, así cada pago se atribuye sin
+ * ambigüedad. Si la creación del link dinámico falla, se usa el link estático
+ * configurado por plan como respaldo.
  */
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
@@ -29,23 +39,51 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'invalid_billing' }, { status: 400 });
   }
 
-  const checkoutUrl = getPaymentCheckoutUrl(plan, billing);
-  const paymentId = getPaymentId(plan, billing);
-  if (!checkoutUrl || !paymentId) {
-    return NextResponse.json({ ok: false, error: 'payment_not_configured' }, { status: 500 });
-  }
-
   const store = getStore();
   const business = await store.getBusinessForUser(user.id);
   if (!business) return NextResponse.json({ ok: false, error: 'business_not_found' }, { status: 404 });
 
-  const amount = planPrice(plan, billing);
+  const staticCheckoutUrl = getPaymentCheckoutUrl(plan, billing);
+  const staticPaymentId = getPaymentId(plan, billing);
+  const dynamicEnabled = isDynamicCheckoutEnabled();
+  if (!dynamicEnabled && (!staticCheckoutUrl || !staticPaymentId)) {
+    return NextResponse.json({ ok: false, error: 'payment_not_configured' }, { status: 500 });
+  }
+
+  const requestId = crypto.randomUUID();
+  let paymentId = staticPaymentId ?? '';
+  let checkoutUrl = staticCheckoutUrl ?? '';
+  let dynamic = false;
+
+  if (dynamicEnabled) {
+    try {
+      const link = await createAllPaysCheckoutLink({ plan, billing, ref: requestId });
+      await store.savePaymentLinkSecret(link.paymentId, link.secret);
+      paymentId = link.paymentId;
+      checkoutUrl = link.hostedPaymentUrl;
+      dynamic = true;
+    } catch (err) {
+      console.error('[checkout] no se pudo crear el link dinámico; se intenta el link estático', err);
+    }
+  }
+
+  if (!dynamic) {
+    if (!staticCheckoutUrl || !staticPaymentId) {
+      return NextResponse.json({ ok: false, error: 'payment_not_configured' }, { status: 500 });
+    }
+    const url = new URL(staticCheckoutUrl);
+    url.searchParams.set('ref', requestId);
+    checkoutUrl = url.toString();
+    paymentId = staticPaymentId;
+  }
+
   try {
-    const request = await store.createPaymentRequest({
+    await store.createPaymentRequest({
+      id: requestId,
       business_id: business.id,
       plan,
       billing,
-      amount,
+      amount: planPrice(plan, billing),
       currency: 'USD',
       provider: 'allpays',
       provider_payment_id: paymentId,
@@ -54,11 +92,7 @@ export async function POST(req: NextRequest) {
       status: 'pending',
     });
 
-    const url = new URL(checkoutUrl);
-    url.searchParams.set('ref', request.id);
-    await store.updatePaymentRequest(request.id, { hosted_payment_url: url.toString() });
-
-    return NextResponse.json({ ok: true, url: url.toString(), paymentRequestId: request.id });
+    return NextResponse.json({ ok: true, url: checkoutUrl, paymentRequestId: requestId, dynamic });
   } catch (err) {
     console.error('[checkout] create request failed', err);
     return NextResponse.json({ ok: false, error: 'request_failed' }, { status: 500 });

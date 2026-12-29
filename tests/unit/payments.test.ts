@@ -1,6 +1,6 @@
-import { createHmac } from 'node:crypto';
+﻿import { createHmac } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { processAllPaysWebhook } from '@/lib/payments';
+import { canonicalQueryString, processAllPaysWebhook } from '@/lib/payments';
 import { localStore, resetLocalDb } from '@/lib/data/local';
 import { PLAN_PRICE } from '@/lib/plans';
 import type { Billing, Plan } from '@/lib/types';
@@ -117,7 +117,7 @@ describe('webhook AllPays: validaciones de entrada y firma', () => {
     expect(res.body.error).toBe('invalid_payment_id');
   });
 
-  it('401 si la firma es inválida o falta, sin modificar nada', async () => {
+  it('401 si la firma es invÃ¡lida o falta, sin modificar nada', async () => {
     const biz = await createBusiness();
     const req = await createRequest('normal', 'monthly', biz.id);
     const params = { payment_id: ENTRIES.NORMAL_MONTHLY.paymentId, status: 'paid', ref: req.id };
@@ -169,7 +169,7 @@ describe('webhook AllPays: validaciones de entrada y firma', () => {
       status: 'paid',
       ref: req.id,
     };
-    // Firma inválida sobre la query no debe servir en modo raw_body.
+    // Firma invÃ¡lida sobre la query no debe servir en modo raw_body.
     const wrong = await sendWebhook('NORMAL_MONTHLY', params, { rawBody, payloadMode: 'query' });
     expect(wrong.status).toBe(401);
     const ok = await sendWebhook('NORMAL_MONTHLY', params, { rawBody, payloadMode: 'raw_body' });
@@ -194,8 +194,8 @@ describe('webhook AllPays: validaciones de entrada y firma', () => {
   });
 });
 
-describe('webhook AllPays: pago exitoso y activación de plan', () => {
-  it('Normal mensual: activa plan, registra transacción pagada y marca la solicitud', async () => {
+describe('webhook AllPays: pago exitoso y activaciÃ³n de plan', () => {
+  it('Normal mensual: activa plan, registra transacciÃ³n pagada y marca la solicitud', async () => {
     const biz = await createBusiness();
     const req = await createRequest('normal', 'monthly', biz.id);
     const res = await sendWebhook('NORMAL_MONTHLY', {
@@ -262,7 +262,7 @@ describe('webhook AllPays: pago exitoso y activación de plan', () => {
     expect((await localStore.getPaymentRequest(req.id))!.status).toBe('paid');
   });
 
-  it('también es idempotente si el reintento llega solo con el mismo txid (sin hash)', async () => {
+  it('tambiÃ©n es idempotente si el reintento llega solo con el mismo txid (sin hash)', async () => {
     const biz = await createBusiness('dup-tx');
     const req = await createRequest('normal', 'annual', biz.id);
     const base = {
@@ -278,7 +278,7 @@ describe('webhook AllPays: pago exitoso y activación de plan', () => {
     expect((await localStore.getBusinessById(biz.id))!.plan_expires_at).toBe(expiry1);
   });
 
-  it('Normal anual: vence en 1 año', async () => {
+  it('Normal anual: vence en 1 aÃ±o', async () => {
     const biz = await createBusiness('annual');
     const req = await createRequest('normal', 'annual', biz.id);
     const res = await sendWebhook('NORMAL_ANNUAL', {
@@ -294,7 +294,7 @@ describe('webhook AllPays: pago exitoso y activación de plan', () => {
     expect(b.plan_expires_at).toBe(addYearsIso(NOW, 1));
   });
 
-  it('renovación del mismo plan vigente: suma el tiempo desde el vencimiento actual', async () => {
+  it('renovaciÃ³n del mismo plan vigente: suma el tiempo desde el vencimiento actual', async () => {
     const biz = await createBusiness('renew');
     const r1 = await createRequest('normal', 'monthly', biz.id);
     await sendWebhook('NORMAL_MONTHLY', {
@@ -306,7 +306,7 @@ describe('webhook AllPays: pago exitoso y activación de plan', () => {
     const mid = (await localStore.getBusinessById(biz.id))!;
     expect(mid.plan_expires_at).toBe(addMonthsIso(NOW, 1));
 
-    const renewAt = new Date(NOW.getTime() + 10 * 86400000); // 10 días después, aún vigente
+    const renewAt = new Date(NOW.getTime() + 10 * 86400000); // 10 dÃ­as despuÃ©s, aÃºn vigente
     const r2 = await createRequest('normal', 'annual', biz.id, { created_at: renewAt.toISOString() });
     const res = await sendWebhook(
       'NORMAL_ANNUAL',
@@ -322,11 +322,11 @@ describe('webhook AllPays: pago exitoso y activación de plan', () => {
     const b = (await localStore.getBusinessById(biz.id))!;
     expect(b.plan).toBe('normal');
     expect(b.plan_billing).toBe('annual');
-    // Extiende 1 año desde el vencimiento anterior (NOW + 1 mes), no desde renewAt.
+    // Extiende 1 aÃ±o desde el vencimiento anterior (NOW + 1 mes), no desde renewAt.
     expect(b.plan_expires_at).toBe(addYearsIso(new Date(addMonthsIso(NOW, 1)), 1));
   });
 
-  it('cambio de plan Normal → Premium: el nuevo tiempo cuenta desde ahora', async () => {
+  it('cambio de plan Normal â†’ Premium: el nuevo tiempo cuenta desde ahora', async () => {
     const biz = await createBusiness('upgrade');
     const r1 = await createRequest('normal', 'annual', biz.id);
     await sendWebhook('NORMAL_ANNUAL', {
@@ -381,7 +381,7 @@ describe('webhook AllPays: pago exitoso y activación de plan', () => {
     expect(b.reminder_1d_sent).toBe(false);
   });
 
-  it('pago único (lifetime): plan sin vencimiento', async () => {
+  it('pago Ãºnico (lifetime): plan sin vencimiento', async () => {
     const biz = await createBusiness('lifetime');
     const req = await createRequest('premium', 'once', biz.id);
     const res = await sendWebhook('PREMIUM_LIFETIME', {
@@ -401,8 +401,8 @@ describe('webhook AllPays: pago exitoso y activación de plan', () => {
     expect(tx.billing).toBe('once');
   });
 
-  it('resuelve la solicitud por payment_request_id, por hash o por única pendiente', async () => {
-    // 1) ref explícito entre dos pendientes del mismo link
+  it('resuelve la solicitud por payment_request_id, por hash o por Ãºnica pendiente', async () => {
+    // 1) ref explÃ­cito entre dos pendientes del mismo link
     const biz = await createBusiness('ref');
     const oldReq = await createRequest('normal', 'monthly', biz.id, { created_at: '2026-06-10T10:00:00.000Z' });
     const newReq = await createRequest('normal', 'monthly', biz.id, { created_at: '2026-06-10T11:00:00.000Z' });
@@ -417,7 +417,7 @@ describe('webhook AllPays: pago exitoso y activación de plan', () => {
     expect((await localStore.getPaymentRequest(newReq.id))!.status).toBe('pending');
   });
 
-  it('sin ref elige la solicitud pendiente más reciente del link', async () => {
+  it('sin ref elige la solicitud pendiente mÃ¡s reciente del link', async () => {
     const biz = await createBusiness('latest');
     const oldReq = await createRequest('normal', 'monthly', biz.id, { created_at: '2026-06-10T10:00:00.000Z' });
     const newReq = await createRequest('normal', 'monthly', biz.id, { created_at: '2026-06-10T11:00:00.000Z' });
@@ -455,10 +455,10 @@ describe('webhook AllPays: pago exitoso y activación de plan', () => {
     expect(await localStore.findTransactionByHash('hash-huerfano')).toBeNull();
   });
 
-  it('un pago de un link no puede acreditar una solicitud de otro plan aunque el ref lo señale', async () => {
+  it('un pago de un link no puede acreditar una solicitud de otro plan aunque el ref lo seÃ±ale', async () => {
     const biz = await createBusiness('cross');
     const req = await createRequest('premium', 'once', biz.id);
-    // Llega un webhook válido del link Normal mensual ($10) con el ref de una solicitud Premium lifetime ($399).
+    // Llega un webhook vÃ¡lido del link Normal mensual ($10) con el ref de una solicitud Premium lifetime ($399).
     const res = await sendWebhook('NORMAL_MONTHLY', {
       payment_id: ENTRIES.NORMAL_MONTHLY.paymentId,
       status: 'paid',
@@ -475,8 +475,8 @@ describe('webhook AllPays: pago exitoso y activación de plan', () => {
   });
 });
 
-describe('webhook AllPays: pagos fallidos y verificación de importe', () => {
-  it('estado fallido: registra la transacción y marca la solicitud como failed sin tocar el plan', async () => {
+describe('webhook AllPays: pagos fallidos y verificaciÃ³n de importe', () => {
+  it('estado fallido: registra la transacciÃ³n y marca la solicitud como failed sin tocar el plan', async () => {
     const biz = await createBusiness('failed');
     const req = await createRequest('normal', 'monthly', biz.id);
     const res = await sendWebhook('NORMAL_MONTHLY', {
@@ -499,7 +499,7 @@ describe('webhook AllPays: pagos fallidos y verificación de importe', () => {
     expect(b.plan_expires_at).toBeNull();
   });
 
-  it('un intento que falló y luego se cobra: actualiza la transacción y activa el plan', async () => {
+  it('un intento que fallÃ³ y luego se cobra: actualiza la transacciÃ³n y activa el plan', async () => {
     const biz = await createBusiness('retry');
     const req = await createRequest('premium', 'monthly', biz.id);
     await sendWebhook('PREMIUM_MONTHLY', {
@@ -581,7 +581,7 @@ describe('webhook AllPays: pagos fallidos y verificación de importe', () => {
 });
 
 describe('webhook AllPays: idempotencia bajo concurrencia y reintentos', () => {
-  it('dos webhooks pagados idénticos a la vez: el plan se aplica una sola vez', async () => {
+  it('dos webhooks pagados idÃ©nticos a la vez: el plan se aplica una sola vez', async () => {
     const biz = await createBusiness('concurrent');
     const req = await createRequest('normal', 'monthly', biz.id);
     const params = {
@@ -598,12 +598,12 @@ describe('webhook AllPays: idempotencia bajo concurrencia y reintentos', () => {
     expect(applied).toHaveLength(1);
     const after = (await localStore.getBusinessById(biz.id))!;
     expect(after.plan).toBe('normal');
-    // Solo se sumó un mes (no dos) aunque llegaran dos notificaciones.
+    // Solo se sumÃ³ un mes (no dos) aunque llegaran dos notificaciones.
     expect(after.plan_expires_at).toBe(addMonthsIso(NOW, 1));
     expect((await localStore.getPaymentRequest(req.id))!.status).toBe('paid');
   });
 
-  it('reintento pagado sin ref ni hash conocido se asocia al intento fallido más reciente del link', async () => {
+  it('reintento pagado sin ref ni hash conocido se asocia al intento fallido mÃ¡s reciente del link', async () => {
     const biz = await createBusiness('retry-sin-ref');
     const req = await createRequest('premium', 'monthly', biz.id);
     const failed = await sendWebhook('PREMIUM_MONTHLY', {
@@ -615,7 +615,7 @@ describe('webhook AllPays: idempotencia bajo concurrencia y reintentos', () => {
     expect(failed.body).toMatchObject({ status: 'failed' });
     expect((await localStore.getPaymentRequest(req.id))!.status).toBe('failed');
 
-    // El cliente reintenta el cobro en AllPays: nuevo hash, sin ref (si AllPays no lo reenvía).
+    // El cliente reintenta el cobro en AllPays: nuevo hash, sin ref (si AllPays no lo reenvÃ­a).
     const paid = await sendWebhook('PREMIUM_MONTHLY', {
       payment_id: ENTRIES.PREMIUM_MONTHLY.paymentId,
       status: 'approved',
@@ -632,7 +632,7 @@ describe('webhook AllPays: idempotencia bajo concurrencia y reintentos', () => {
     expect((await localStore.findTransactionByHash('hash-rf-2'))!.status).toBe('paid');
   });
 
-  it('una transacción con el mismo hash no se puede insertar dos veces', async () => {
+  it('una transacciÃ³n con el mismo hash no se puede insertar dos veces', async () => {
     const biz = await createBusiness('unique-hash');
     const base = {
       business_id: biz.id,
@@ -651,3 +651,205 @@ describe('webhook AllPays: idempotencia bajo concurrencia y reintentos', () => {
     await expect(localStore.insertPaymentTransaction({ ...base, provider_pay_request_hash: 'hash-unico' })).rejects.toThrow(/unique/);
   });
 });
+
+describe('webhook AllPays: links dinÃ¡micos y callback documentado', () => {
+  let seq = 0;
+
+  async function createDynamicRequest(plan: PaidPlan, billing: Billing, businessId: string) {
+    seq += 1;
+    const paymentId = `pay_dinamico_${seq}`;
+    const secret = `sec_dinamico_${seq}`;
+    await localStore.savePaymentLinkSecret(paymentId, secret);
+    const req = await localStore.createPaymentRequest({
+      business_id: businessId,
+      plan,
+      billing,
+      amount: PLAN_PRICE[plan][billing],
+      currency: 'USD',
+      provider: 'allpays',
+      provider_payment_id: paymentId,
+      pay_request_hash: null,
+      hosted_payment_url: `https://allpays.co/pay/${paymentId}`,
+      status: 'pending',
+    });
+    return { req, paymentId, secret };
+  }
+
+  /** Firma como AllPays: timestamp + "\n" + query canÃ³nica (claves ordenadas). */
+  async function sendDocumented(
+    params: Record<string, string>,
+    secret: string,
+    opts: { timestamp?: string; now?: Date; rawQueryOverride?: string } = {}
+  ) {
+    const sp = new URLSearchParams(params);
+    const timestamp = opts.timestamp ?? '1781000000';
+    const canonical = canonicalQueryString(sp);
+    const signature = createHmac('sha256', secret).update(`${timestamp}\n${canonical}`).digest('hex');
+    return processAllPaysWebhook(localStore, {
+      params: sp,
+      rawQuery: opts.rawQueryOverride ?? sp.toString(),
+      rawBody: '',
+      signature,
+      timestamp,
+      now: opts.now ?? NOW,
+      log: () => {},
+    });
+  }
+
+  it('callback real sin `status` (solo evidencia de cobro) + timestamp/canonical: acredita el plan', async () => {
+    const biz = await createBusiness('dyn-doc');
+    const { req, paymentId, secret } = await createDynamicRequest('normal', 'monthly', biz.id);
+    // Orden no alfabÃ©tico a propÃ³sito: la firma usa la query canÃ³nica ordenada.
+    const res = await sendDocumented(
+      {
+        ref: req.id,
+        value_coin: '10.24',
+        payment_id: paymentId,
+        pay_request_hash: 'dyn-hash-1',
+        address_in: '0xabc',
+        coin: 'polygon_usdc',
+        txid_in: '0xin-1',
+        txid_out: '0xout-1',
+        amount_match_checkout: 'exact',
+        amount_match_merchant: 'exact',
+        fee_payer: 'customer',
+        received_amount: '10.00',
+        received_currency: 'USD',
+        expected_received_amount: '10.00',
+        expected_checkout_amount: '10.24',
+        expected_merchant_amount: '10.00',
+        coin_fiat_rate: '1',
+      },
+      secret,
+      { rawQueryOverride: `ref=${encodeURIComponent(req.id)}&payment_id=${paymentId}&pay_request_hash=dyn-hash-1` }
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ ok: true, received: true, status: 'paid' });
+    const b = (await localStore.getBusinessById(biz.id))!;
+    expect(b.plan).toBe('normal');
+    expect(b.plan_expires_at).toBe(addMonthsIso(NOW, 1));
+    const saved = (await localStore.getPaymentRequest(req.id))!;
+    expect(saved.status).toBe('paid');
+    expect(saved.pay_request_hash).toBe('dyn-hash-1');
+    const tx = (await localStore.findTransactionByHash('dyn-hash-1'))!;
+    expect(tx.status).toBe('paid');
+    expect(tx.provider_payment_id).toBe(paymentId);
+    expect(tx.provider_txid).toBe('0xout-1');
+    expect(tx.amount).toBe(10);
+  });
+
+  it('varios pendientes del mismo plan: cada link dinÃ¡mico acredita solo a su negocio aunque no llegue ref', async () => {
+    const bizA = await createBusiness('dyn-a');
+    const bizB = await createBusiness('dyn-b');
+    const a = await createDynamicRequest('premium', 'monthly', bizA.id);
+    const b = await createDynamicRequest('premium', 'monthly', bizB.id);
+
+    const res = await sendDocumented(
+      {
+        payment_id: b.paymentId,
+        pay_request_hash: 'dyn-hash-b',
+        txid_out: '0xout-b',
+        amount_match_checkout: 'exact',
+        amount_match_merchant: 'exact',
+      },
+      b.secret
+    );
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('paid');
+    expect((await localStore.getBusinessById(bizB.id))!.plan).toBe('premium');
+    expect((await localStore.getBusinessById(bizA.id))!.plan).toBe('free');
+    expect((await localStore.getPaymentRequest(a.req.id))!.status).toBe('pending');
+    expect((await localStore.getPaymentRequest(b.req.id))!.status).toBe('paid');
+  });
+
+  it('rechaza con 401 una firma hecha con el secreto de otro link o con timestamp alterado', async () => {
+    const biz = await createBusiness('dyn-bad-sig');
+    const { req, paymentId, secret } = await createDynamicRequest('normal', 'monthly', biz.id);
+    const params = {
+      ref: req.id,
+      payment_id: paymentId,
+      pay_request_hash: 'dyn-hash-bad',
+      txid_out: '0xout-bad',
+      amount_match_checkout: 'exact',
+    };
+    const wrongSecret = await sendDocumented(params, 'secreto-de-otro-link');
+    expect(wrongSecret.status).toBe(401);
+
+    const sp = new URLSearchParams(params);
+    const timestamp = '1781000000';
+    const signature = createHmac('sha256', secret)
+      .update(`${timestamp}\n${canonicalQueryString(sp)}`)
+      .digest('hex');
+    const wrongTimestamp = await processAllPaysWebhook(localStore, {
+      params: sp,
+      rawQuery: sp.toString(),
+      signature,
+      timestamp: '1781000001',
+      now: NOW,
+      log: () => {},
+    });
+    expect(wrongTimestamp.status).toBe(401);
+    expect((await localStore.getBusinessById(biz.id))!.plan).toBe('free');
+    expect(await localStore.findTransactionByHash('dyn-hash-bad')).toBeNull();
+  });
+
+  it('underpaid: aunque el intento estÃ© completado, no acredita plan ni registra transacciÃ³n', async () => {
+    const biz = await createBusiness('dyn-underpaid');
+    const { req, paymentId, secret } = await createDynamicRequest('premium', 'annual', biz.id);
+    for (const checkout of ['underpaid', 'exact']) {
+      const res = await sendDocumented(
+        {
+          ref: req.id,
+          payment_id: paymentId,
+          pay_request_hash: `dyn-hash-under-${checkout}`,
+          txid_out: `0xout-under-${checkout}`,
+          status: 'completed',
+          amount_match_checkout: checkout === 'underpaid' ? 'underpaid' : 'exact',
+          amount_match_merchant: 'underpaid',
+        },
+        secret
+      );
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ ok: false, ignored: 'amount_mismatch', error: 'amount_mismatch' });
+    }
+    expect((await localStore.getBusinessById(biz.id))!.plan).toBe('free');
+    expect((await localStore.getPaymentRequest(req.id))!.status).toBe('pending');
+    expect(await localStore.findTransactionByHash('dyn-hash-under-underpaid')).toBeNull();
+    expect(await localStore.findTransactionByHash('dyn-hash-under-exact')).toBeNull();
+  });
+
+  it('overpaid se acepta y un duplicado posterior no vuelve a extender el plan', async () => {
+    const biz = await createBusiness('dyn-overpaid');
+    const { req, paymentId, secret } = await createDynamicRequest('normal', 'annual', biz.id);
+    const params = {
+      ref: req.id,
+      payment_id: paymentId,
+      pay_request_hash: 'dyn-hash-over',
+      txid_out: '0xout-over',
+      amount_match_checkout: 'overpaid',
+      amount_match_merchant: 'exact',
+    };
+    const first = await sendDocumented(params, secret);
+    expect(first.status).toBe(200);
+    expect(first.body.status).toBe('paid');
+    const expiry = (await localStore.getBusinessById(biz.id))!.plan_expires_at;
+    expect(expiry).toBe(addYearsIso(NOW, 1));
+
+    const again = await sendDocumented(params, secret, { now: new Date(NOW.getTime() + 3 * 86400000) });
+    expect(again.status).toBe(200);
+    expect(again.body).toMatchObject({ duplicate: true, status: 'paid' });
+    expect((await localStore.getBusinessById(biz.id))!.plan_expires_at).toBe(expiry);
+  });
+
+  it('un payment_id con secreto guardado pero sin solicitud asociada devuelve 401', async () => {
+    await localStore.savePaymentLinkSecret('pay_huerfano_din', 'sec_huerfano_din');
+    const res = await sendDocumented(
+      { payment_id: 'pay_huerfano_din', pay_request_hash: 'h', txid_out: 't', amount_match_checkout: 'exact' },
+      'sec_huerfano_din'
+    );
+    expect(res.status).toBe(401);
+    expect(res.body.error).toBe('invalid_payment_id');
+  });
+});
+

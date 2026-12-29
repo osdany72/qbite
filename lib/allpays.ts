@@ -1,7 +1,12 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { appUrl } from './env';
+import { planPrice } from './plans';
 import type { Billing, Plan } from './types';
 
 export type { Billing, Plan };
+
+export const ALLPAYS_API_BASE = 'https://api.allpays.co';
+export const ALLPAYS_FEE_PAYER = 'customer' as const;
 
 export type AllPaysEntry = {
   plan: Plan;
@@ -47,7 +52,113 @@ export function getPaymentCheckoutUrl(plan: Plan, billing: Billing): string | nu
   if (!reg) return null;
   const paymentId = env(`ALLPAYS_PAYMENT_ID_${reg.prefix}`);
   if (!paymentId) return null;
-  return `https://allpays.co/pay?payment_id=${encodeURIComponent(paymentId)}`;
+  // Formato canónico devuelto por la API en hosted_payment_url.
+  return `https://allpays.co/pay/${encodeURIComponent(paymentId)}`;
+}
+
+/** Billetera Polygon donde AllPays liquida los pagos (USDC). */
+export function getAllPaysPayoutAddress(): string | null {
+  const address = env('ALLPAYS_POLYGON_ADDRESS').trim();
+  return /^0x[a-fA-F0-9]{40}$/.test(address) ? address : null;
+}
+
+function normalizePublicWebhookUrl(raw: string): string | null {
+  try {
+    const url = new URL(raw);
+    const local = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(url.hostname);
+    if (url.protocol !== 'https:' || local) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+/** URL pública del webhook; AllPays conserva sus query params (p. ej. ?ref=...). */
+export function getAllPaysWebhookBaseUrl(): string | null {
+  const raw = env('ALLPAYS_WEBHOOK_BASE_URL') || `${appUrl()}/api/payments/allpays/webhook`;
+  return normalizePublicWebhookUrl(raw);
+}
+
+/**
+ * Con checkout dinámico cada compra crea un link AllPays único con
+ * callback_url?ref=<payment_request_id>. Así el webhook queda firmado con el
+ * secreto de ese link y atribuido sin ambigüedad, aunque el cliente tenga
+ * varias compras pendientes.
+ *
+ * Se activa explícitamente con ALLPAYS_DYNAMIC_CHECKOUTS=true; si falla, la
+ * ruta de checkout usa el link estático como respaldo.
+ */
+export function isDynamicCheckoutEnabled(): boolean {
+  return (
+    env('ALLPAYS_DYNAMIC_CHECKOUTS').toLowerCase() === 'true' &&
+    Boolean(getAllPaysPayoutAddress()) &&
+    Boolean(getAllPaysWebhookBaseUrl())
+  );
+}
+
+export interface AllPaysCreatedLink {
+  paymentId: string;
+  hostedPaymentUrl: string;
+  secret: string;
+}
+
+/**
+ * Crea un link de pago AllPays por checkout (POST /v1/payments) con el importe
+ * fijo del plan y callback_url apuntando al webhook con ?ref=<solicitud>.
+ */
+export async function createAllPaysCheckoutLink(opts: {
+  plan: Plan;
+  billing: Billing;
+  ref: string;
+  payoutAddress?: string | null;
+  webhookBaseUrl?: string | null;
+  fetchImpl?: typeof fetch;
+}): Promise<AllPaysCreatedLink> {
+  if (opts.plan === 'free') throw new Error('invalid_plan');
+  const payout = opts.payoutAddress ?? getAllPaysPayoutAddress();
+  if (!payout) throw new Error('missing_payout_address');
+  const webhookBase =
+    opts.webhookBaseUrl != null ? normalizePublicWebhookUrl(opts.webhookBaseUrl) : getAllPaysWebhookBaseUrl();
+  if (!webhookBase) throw new Error('missing_webhook_url');
+  if (!opts.ref) throw new Error('missing_ref');
+
+  const callback = new URL(webhookBase);
+  callback.searchParams.set('ref', opts.ref);
+
+  const amount = planPrice(opts.plan, opts.billing);
+  const doFetch = opts.fetchImpl ?? fetch;
+  const res = await doFetch(`${ALLPAYS_API_BASE}/v1/payments`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({
+      polygon_address: payout,
+      currency: 'USD',
+      amount,
+      amount_editable: false,
+      fee_payer: ALLPAYS_FEE_PAYER,
+      callback_url: callback.toString(),
+    }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  const json = (await res.json().catch(() => null)) as
+    | {
+        success?: boolean;
+        data?: { payment_id?: unknown; hosted_payment_url?: unknown; payment_secret?: unknown };
+        error?: unknown;
+      }
+    | null;
+  if (!res.ok || !json?.success || !json.data) {
+    throw new Error(`allpays_create_failed:${res.status}`);
+  }
+  const { payment_id: paymentId, hosted_payment_url: hosted, payment_secret: secret } = json.data;
+  if (typeof paymentId !== 'string' || typeof secret !== 'string' || typeof hosted !== 'string') {
+    throw new Error('allpays_create_invalid_response');
+  }
+  const hostedUrl = new URL(hosted);
+  if (hostedUrl.protocol !== 'https:' || hostedUrl.hostname !== 'allpays.co') {
+    throw new Error('allpays_create_invalid_hosted_url');
+  }
+  return { paymentId, hostedPaymentUrl: hostedUrl.toString(), secret };
 }
 
 export function getPaymentId(plan: Plan, billing: Billing): string | null {

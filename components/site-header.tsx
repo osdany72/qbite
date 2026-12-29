@@ -18,6 +18,7 @@ export async function SiteHeader() {
       <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-4 px-5">
         <Logo />
         <nav className="hidden items-center gap-7 text-sm font-bold text-ink-2 md:flex" aria-label="Principal">
+          <Link href="/demos" className="hover:text-accent">Ejemplos</Link>
           <Link href="/#como-funciona" className="hover:text-accent">Cómo funciona</Link>
           <Link href="/#funciones" className="hover:text-accent">Funciones</Link>
           <Link href="/#planes" className="hover:text-accent">Planes</Link>

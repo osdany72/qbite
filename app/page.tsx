@@ -15,6 +15,7 @@ import {
   Truck,
   Users,
 } from 'lucide-react';
+import { DemoShowcase } from '@/components/demo-showcase';
 import { PricingCards } from '@/components/pricing';
 import { SiteHeader } from '@/components/site-header';
 
@@ -267,6 +268,26 @@ export default async function HomePage({
           </div>
         </section>
 
+        {/* MENÚS DE EJEMPLO */}
+        <section id="ejemplos" className="relative isolate scroll-mt-24 overflow-hidden border-y border-line bg-card/60">
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+            <img src="/demo/cocktails.jpg" alt="" className="h-full w-full object-cover opacity-30" loading="lazy" />
+            <div className="absolute inset-0 bg-gradient-to-r from-card via-card/85 to-card/50" />
+          </div>
+          <div className="relative z-10 mx-auto max-w-6xl px-5 py-16 lg:py-20">
+            <div className="max-w-2xl">
+              <p className="section-label">Menús de ejemplo</p>
+              <h2 className="mt-3 font-display text-4xl tracking-[-0.03em] text-ink lg:text-5xl">
+                Así se ven los menús hechos con Qbite.
+              </h2>
+              <p className="mt-4 text-ink-2">
+                Cinco negocios, cinco ciudades y cinco estilos. Abre cualquiera y pide como si fueras su cliente.
+              </p>
+            </div>
+            <DemoShowcase compact />
+          </div>
+        </section>
+
         {/* FUNCIONES */}
         <section id="funciones" className="relative isolate scroll-mt-24 overflow-hidden">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
@@ -436,7 +457,8 @@ export default async function HomePage({
             </p>
           </div>
           <nav className="grid grid-cols-2 gap-x-12 gap-y-2 text-sm font-semibold text-ink-2" aria-label="Pie de página">
-            <Link href="/m/demo" className="hover:text-accent">Menú de ejemplo</Link>
+            <Link href="/demos" className="hover:text-accent">Menús de ejemplo</Link>
+            <Link href="/m/demo" className="hover:text-accent">Sabor Criollo</Link>
             <Link href="/#planes" className="hover:text-accent">Planes</Link>
             <Link href="/login" className="hover:text-accent">Iniciar sesión</Link>
             <Link href="/legal/terminos" className="hover:text-accent">Términos</Link>

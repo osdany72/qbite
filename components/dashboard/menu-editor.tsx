@@ -283,17 +283,17 @@ export function MenuEditor({ plan, limits, menus, sections, products, currency, 
     <div className="mx-auto max-w-6xl space-y-6">
       {/* Encabezado */}
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-        <div>
+        <div className="min-w-0 lg:flex-1">
           <p className="section-label">Menú</p>
           <h1 className="mt-1 font-display text-3xl tracking-tight text-ink sm:text-4xl">Tu carta</h1>
           <p className="mt-1 max-w-xl text-sm text-muted">
             Organiza secciones y productos. Lo que guardas aquí se ve al instante en tu link público.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap">
           <span
             className={cn(
-              'rounded-full border px-3.5 py-2 text-xs font-extrabold',
+              'whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-extrabold',
               atProductLimit ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100' : 'border-line bg-card text-ink-2'
             )}
             data-testid="product-limit"
@@ -350,15 +350,17 @@ export function MenuEditor({ plan, limits, menus, sections, products, currency, 
 
         {activeMenu && (
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line px-1 pt-3 text-sm">
-            <span className="font-bold text-ink">{activeMenu.name}</span>
             {activeMenu.is_active ? (
-              <span className="flex items-center gap-1 text-xs font-bold text-green-dark">
-                <Check className="h-3.5 w-3.5" aria-hidden /> Es el menú que ven tus clientes
+              <span className="flex items-center gap-1.5 text-xs font-bold text-green-dark">
+                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden /> Los clientes ven este menú
               </span>
             ) : (
-              <Button variant="secondary" size="sm" onClick={() => run(() => setActiveMenuAction(activeMenu.id), 'Menú publicado')}>
-                Publicar este menú
-              </Button>
+              <>
+                <span className="text-xs font-semibold text-muted">Este menú aún no está publicado.</span>
+                <Button variant="secondary" size="sm" onClick={() => run(() => setActiveMenuAction(activeMenu.id), 'Menú publicado')}>
+                  Publicar este menú
+                </Button>
+              </>
             )}
             <span className="flex-1" />
             <Button
@@ -427,14 +429,18 @@ export function MenuEditor({ plan, limits, menus, sections, products, currency, 
             return (
               <section key={section.id} className="rounded-2xl border border-line bg-card" data-testid={`section-${section.id}`}>
                 <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3 sm:px-5">
-                  <div className="min-w-0 flex-1">
+                  <div className="w-full min-w-0 sm:w-auto sm:flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-display text-xl text-ink">{section.name}</h2>
-                      {section.prep_time && <span className="chip bg-sand text-ink-2">{section.prep_time}</span>}
-                      <span className="text-xs font-semibold text-muted">{list.length} producto{list.length === 1 ? '' : 's'}</span>
+                      <h2 className="min-w-0 break-words font-display text-xl text-ink">{section.name}</h2>
+                      {section.prep_time && (
+                        <span className="chip shrink-0 whitespace-nowrap bg-sand text-ink-2">{section.prep_time}</span>
+                      )}
+                      <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-muted">
+                        {list.length} producto{list.length === 1 ? '' : 's'}
+                      </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-0.5">
+                  <div className="flex w-full items-center gap-0.5 sm:w-auto">
                     <Button variant="ghost" size="icon-sm" disabled={sIdx === 0 || busy} onClick={() => run(() => moveSectionAction(section.id, 'up'))} aria-label={`Subir sección ${section.name}`}>
                       <ArrowUp className="h-4 w-4" aria-hidden />
                     </Button>
@@ -463,7 +469,7 @@ export function MenuEditor({ plan, limits, menus, sections, products, currency, 
                     >
                       <Trash2 className="h-4 w-4" aria-hidden />
                     </Button>
-                    <Button variant="secondary" size="sm" className="ml-1" onClick={() => openCreateProduct(section.id)}>
+                    <Button variant="secondary" size="sm" className="ml-auto sm:ml-1" onClick={() => openCreateProduct(section.id)}>
                       <Plus className="h-3.5 w-3.5" aria-hidden /> Producto
                     </Button>
                   </div>

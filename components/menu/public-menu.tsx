@@ -63,13 +63,22 @@ export interface PublicMenuFeatures {
   coupons: boolean;
 }
 
+export interface PublicCoupon {
+  id: string;
+  code: string;
+  type: 'percentage' | 'fixed';
+  value: number;
+}
+
 export interface PublicMenuProps {
   business: PublicMenuBusiness;
-  heroImage: string;
+  heroImage: string | null;
   sections: Section[];
   products: Product[];
   zones: ShippingZone[];
   features: PublicMenuFeatures;
+  /** Cupones activos y vigentes que se muestran como tira de promociones. */
+  coupons?: PublicCoupon[];
 }
 
 interface CartOption {
@@ -141,7 +150,7 @@ function lineKey(line: Omit<CartLine, 'key'>) {
 // Componente
 // ============================================================
 
-export function PublicMenu({ business, heroImage, sections, products, zones, features }: PublicMenuProps) {
+export function PublicMenu({ business, heroImage, sections, products, zones, features, coupons = [] }: PublicMenuProps) {
   const cur = business.primaryCurrency;
   const activeZones = React.useMemo(
     () => (features.shippingZones ? zones.filter((z) => z.is_active) : []),
@@ -469,8 +478,8 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
     if (mode === 'delivery' && activeZones.length === 1) setZoneId(activeZones[0].id);
   }
 
-  async function applyCoupon() {
-    const code = couponInput.trim().toUpperCase();
+  async function applyCoupon(raw?: string) {
+    const code = (raw ?? couponInput).trim().toUpperCase();
     if (!code) {
       setCouponError('Escribe un código de cupón.');
       return;
@@ -511,6 +520,31 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
     setCouponInput('');
     setCouponError(null);
   }
+
+  function couponText(c: PublicCoupon) {
+    return c.type === 'percentage'
+      ? `${c.value}% de descuento en tu pedido`
+      : `${money(c.value, cur)} de descuento en tu pedido`;
+  }
+
+  async function quickApplyCoupon(c: PublicCoupon) {
+    setCouponInput(c.code);
+    try {
+      await navigator.clipboard?.writeText(c.code);
+    } catch {
+      // portapapeles no disponible: el código queda escrito en el checkout
+    }
+    if (cart.length === 0) {
+      toast.success(`Cupón ${c.code} copiado. Se aplicará al finalizar tu pedido.`);
+      return;
+    }
+    await applyCoupon(c.code);
+  }
+
+  const activeCoupons = React.useMemo(
+    () => (features.coupons ? coupons.filter((c) => c && c.code && c.value > 0) : []),
+    [features.coupons, coupons]
+  );
 
   async function submitOrder(e: React.FormEvent) {
     e.preventDefault();
@@ -632,13 +666,31 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
     >
       {/* HERO */}
       <header className="mx-auto max-w-5xl px-4 pt-4 sm:pt-6">
-        <div className="relative h-[280px] overflow-hidden rounded-[28px] border sm:h-[330px]" style={{ borderColor: 'var(--m-border)' }}>
-          <img src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <div
+          className="relative h-[300px] overflow-hidden rounded-[30px] border shadow-[0_24px_60px_-32px_rgba(0,0,0,0.55)] sm:h-[360px]"
+          style={{ borderColor: 'var(--m-border)' }}
+          data-testid="menu-cover"
+        >
+          {heroImage ? (
+            <img src={heroImage} alt="" className="absolute inset-0 h-full w-full scale-[1.02] object-cover object-center" />
+          ) : (
+            <div
+              aria-hidden
+              className="absolute inset-0"
+              style={{
+                background: `linear-gradient(135deg, var(--m-accent) 0%, color-mix(in srgb, var(--m-accent) 55%, var(--m-surface-2)) 60%, var(--m-bg) 100%)`,
+              }}
+            />
+          )}
           <div
             className="absolute inset-0"
-            style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.55) 48%, rgba(0,0,0,0.82) 100%)' }}
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.32) 38%, rgba(0,0,0,0.72) 72%, rgba(0,0,0,0.9) 100%)',
+            }}
             aria-hidden
           />
+          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/45 to-transparent" aria-hidden />
           <div className="absolute left-4 top-4 flex flex-wrap gap-2">
             <span
               className={cn(
@@ -658,27 +710,27 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
           </div>
 
           <div className="relative flex h-full flex-col justify-end p-5 text-white sm:p-8">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3.5">
               {business.logoUrl ? (
                 <img
                   src={business.logoUrl}
                   alt={`Logo de ${business.name}`}
-                  className="h-14 w-14 shrink-0 rounded-2xl border border-white/30 bg-white/10 object-cover"
+                  className="h-16 w-16 shrink-0 rounded-2xl border border-white/30 bg-white/10 object-cover shadow-lg"
                 />
               ) : (
                 <span
-                  className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-white/30 bg-white/15 text-2xl font-black backdrop-blur-sm"
+                  className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-white/30 bg-white/15 text-3xl font-black shadow-lg backdrop-blur-sm"
                   aria-hidden
                 >
                   {business.name.trim().charAt(0).toUpperCase()}
                 </span>
               )}
               <div className="min-w-0">
-                <h1 className="truncate text-[34px] font-semibold leading-[1.05] tracking-tight drop-shadow-sm sm:text-5xl" data-testid="menu-title">
+                <h1 className="break-words text-[34px] font-semibold leading-[1.02] tracking-tight drop-shadow-sm sm:text-5xl" data-testid="menu-title">
                   {business.name}
                 </h1>
                 {business.address && (
-                  <p className="mt-1 flex items-center gap-1.5 text-sm text-white/85">
+                  <p className="mt-1.5 flex items-center gap-1.5 text-sm text-white/85">
                     <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
                     <span className="truncate">{business.address}</span>
                   </p>
@@ -686,7 +738,7 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
               </div>
             </div>
             {business.welcomeMessage && (
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/90 sm:text-[15px]">{business.welcomeMessage}</p>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/90 [text-wrap:pretty] sm:text-[15px]">{business.welcomeMessage}</p>
             )}
           </div>
         </div>
@@ -704,6 +756,42 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
           </div>
         )}
       </header>
+
+      {/* CUPONES DISPONIBLES */}
+      {activeCoupons.length > 0 && (
+        <section className="mx-auto max-w-5xl px-4 pt-4" aria-label="Cupones disponibles" data-testid="coupons-strip">
+          <div className="menu-scroll flex items-stretch gap-2.5 overflow-x-auto pb-1.5">
+            {activeCoupons.map((c) => {
+              const applied = coupon?.code === c.code;
+              return (
+                <div
+                  key={c.id}
+                  className="flex shrink-0 items-center gap-2.5 rounded-2xl border border-dashed px-3.5 py-2.5"
+                  style={{ borderColor: 'var(--m-accent)', background: 'var(--m-accent-soft)' }}
+                  data-testid={`coupon-chip-${c.code}`}
+                >
+                  <TicketPercent className="h-4 w-4 shrink-0" style={{ color: 'var(--m-accent-strong)' }} aria-hidden />
+                  <div className="leading-tight">
+                    <p className="text-[13px] font-black tracking-wide" style={{ color: 'var(--m-accent-strong)' }}>
+                      {c.code}
+                    </p>
+                    <p className="m-muted text-[11px] font-semibold">{couponText(c)}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="m-chip ml-1 shrink-0"
+                    style={{ color: 'var(--m-accent-strong)', borderColor: 'var(--m-accent)' }}
+                    onClick={() => quickApplyCoupon(c)}
+                    data-testid={`use-coupon-${c.code}`}
+                  >
+                    {applied ? 'Aplicado' : 'Usar cupón'}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* NAV DE SECCIONES */}
       {(visibleSections.length > 0 || featured.length > 0) && (
@@ -1540,7 +1628,7 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
                           maxLength={20}
                           data-testid="checkout-coupon"
                         />
-                        <button type="button" className="m-btn-outline shrink-0" onClick={applyCoupon} disabled={couponLoading} data-testid="apply-coupon">
+                        <button type="button" className="m-btn-outline shrink-0" onClick={() => applyCoupon()} disabled={couponLoading} data-testid="apply-coupon">
                           {couponLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : 'Aplicar'}
                         </button>
                       </div>

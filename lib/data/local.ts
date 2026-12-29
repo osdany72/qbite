@@ -30,7 +30,8 @@ import type {
   NewZone,
 } from '../store';
 import { makeId } from '../store';
-import { businessDefaults, buildDemoAnalytics, buildDemoData } from './seed';
+import { buildDemoAnalytics, buildDemoData, businessDefaults } from './seed';
+import { buildExtraDemos } from './extra-demos';
 
 export const DEMO_OWNER_ID = 'demo-user';
 export const DEMO_EMAIL = 'demo@qbite.local';
@@ -48,6 +49,7 @@ interface LocalDb {
   analytics_events: AnalyticsEvent[];
   payment_requests: PaymentRequest[];
   payment_transactions: PaymentTransaction[];
+  payment_link_secrets?: Record<string, string>;
 }
 
 function dataFile() {
@@ -55,20 +57,46 @@ function dataFile() {
 }
 
 function seedDb(): LocalDb {
-  const demo = buildDemoData({ ownerId: DEMO_OWNER_ID, withOrders: true });
+  const primary = buildDemoData({ ownerId: DEMO_OWNER_ID, withOrders: true });
+  const extras = buildExtraDemos({ ownerId: DEMO_OWNER_ID });
+  const all = [
+    {
+      business: primary.business,
+      menu: primary.menu,
+      sections: primary.sections,
+      products: primary.products,
+      coupons: primary.coupons,
+      zones: primary.zones,
+      staff: primary.staff,
+      orders: primary.orders,
+      orderItems: primary.orderItems,
+    },
+    ...extras,
+  ];
+  const businesses = all.map((d) => d.business);
+  const menus = all.map((d) => d.menu);
+  const sections = all.flatMap((d) => d.sections);
+  const products = all.flatMap((d) => d.products);
+  const coupons = all.flatMap((d) => d.coupons);
+  const zones = all.flatMap((d) => d.zones);
+  const staff = all.flatMap((d) => d.staff);
+  const orders = all.flatMap((d) => d.orders ?? []);
+  const orderItems = all.flatMap((d) => d.orderItems ?? []);
+  const analytics = all.flatMap((d) => buildDemoAnalytics(d.business.id));
   return {
-    businesses: [demo.business],
-    menus: [demo.menu],
-    sections: demo.sections,
-    products: demo.products,
-    orders: demo.orders,
-    order_items: demo.orderItems,
-    coupons: demo.coupons,
-    shipping_zones: demo.zones,
-    staff_members: demo.staff,
-    analytics_events: buildDemoAnalytics(demo.business.id),
+    businesses,
+    menus,
+    sections,
+    products,
+    orders,
+    order_items: orderItems,
+    coupons,
+    shipping_zones: zones,
+    staff_members: staff,
+    analytics_events: analytics,
     payment_requests: [],
     payment_transactions: [],
+    payment_link_secrets: {},
   };
 }
 
@@ -95,6 +123,7 @@ function readDb(): LocalDb {
       analytics_events: parsed.analytics_events ?? [],
       payment_requests: parsed.payment_requests ?? [],
       payment_transactions: parsed.payment_transactions ?? [],
+      payment_link_secrets: parsed.payment_link_secrets ?? {},
     };
   } catch {
     return seedDb();
@@ -463,6 +492,22 @@ export const localStore: DataStore = {
   async listPaymentRequests(businessId) {
     const db = readDb();
     return clone(db.payment_requests.filter((r) => r.business_id === businessId).sort((a, b) => b.created_at.localeCompare(a.created_at)));
+  },
+  async getPaymentRequestByProviderPaymentId(providerPaymentId) {
+    const db = readDb();
+    const matches = db.payment_requests
+      .filter((r) => r.provider_payment_id === providerPaymentId)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    return matches[0] ? clone(matches[0]) : null;
+  },
+  async savePaymentLinkSecret(paymentId, secret) {
+    const db = readDb();
+    db.payment_link_secrets = { ...(db.payment_link_secrets ?? {}), [paymentId]: secret };
+    writeDb(db);
+  },
+  async findPaymentLinkSecret(paymentId) {
+    const db = readDb();
+    return db.payment_link_secrets?.[paymentId] ?? null;
   },
   async findTransactionByHash(payRequestHash) {
     const db = readDb();

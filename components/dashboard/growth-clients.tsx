@@ -162,7 +162,7 @@ export function CouponsPanel({
                     <span className="rounded-lg bg-sand px-2.5 py-1 font-mono text-sm font-extrabold text-ink">{c.code}</span>
                     <Badge variant={c.active ? 'green' : 'neutral'}>{c.active ? 'Activo' : 'Inactivo'}</Badge>
                   </div>
-                  <p className="mt-1.5 text-sm text-ink-2">
+                  <p className="mt-1.5 text-sm text-ink-2" suppressHydrationWarning>
                     {c.type === 'percentage' ? `${c.value}% de descuento` : `${money(c.value, currency)} de descuento`}
                     {' · '}
                     {c.max_uses === null ? 'Usos ilimitados' : `${c.used_count} de ${c.max_uses} usos`}
@@ -350,7 +350,9 @@ export function StaffPanel({ staff }: { staff: StaffMember[] }) {
               <li key={s.id} className="flex items-center gap-3 px-5 py-4">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-extrabold text-ink">{s.email ?? 'Sin correo'}</p>
-                  <p className="mt-0.5 text-xs text-muted">{s.role === 'manager' ? 'Encargado' : 'Personal'} · desde {formatDate(s.created_at)}</p>
+                  <p className="mt-0.5 text-xs text-muted" suppressHydrationWarning>
+                    {s.role === 'manager' ? 'Encargado' : 'Personal'} · desde {formatDate(s.created_at)}
+                  </p>
                 </div>
                 <Button variant="ghost" size="icon-sm" disabled={busyId === s.id} onClick={() => void remove(s.id)} aria-label={`Quitar ${s.email ?? 'miembro'}`}>
                   {busyId === s.id ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Trash2 className="h-4 w-4" aria-hidden />}

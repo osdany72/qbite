@@ -2,6 +2,7 @@
 import { notFound } from 'next/navigation';
 import { PublicMenu, type PublicMenuFeatures } from '@/components/menu/public-menu';
 import { getStore } from '@/lib/data';
+import { getDemoCover } from '@/lib/data/demo-catalog';
 import { menuCssVars } from '@/lib/menu-themes';
 import { can, effectivePlan } from '@/lib/plans';
 import { isOpenNow } from '@/lib/utils';
@@ -50,12 +51,26 @@ export default async function PublicMenuPage({ params }: PageProps) {
   if (!business || !business.published) notFound();
 
   const plan = effectivePlan(business);
-  const [menus, allProducts, zones, sections] = await Promise.all([
+  const couponsEnabled = can('coupons', plan);
+  const [menus, allProducts, zones, sections, allCoupons] = await Promise.all([
     store.listMenus(business.id),
     store.listProducts(business.id),
     store.listZones(business.id),
     store.listSections(business.id),
+    couponsEnabled ? store.listCoupons(business.id) : Promise.resolve([]),
   ]);
+
+  // Cupones vigentes que se muestran al cliente como promociones aplicables.
+  const now = Date.now();
+  const publicCoupons = allCoupons
+    .filter(
+      (c) =>
+        c.active &&
+        Number(c.value) > 0 &&
+        (!c.expires_at || new Date(c.expires_at).getTime() > now) &&
+        (c.max_uses === null || c.used_count < c.max_uses)
+    )
+    .map((c) => ({ id: c.id, code: c.code, type: c.type, value: Number(c.value) }));
 
   const activeMenu = menus.find((m) => m.is_active) ?? menus[0] ?? null;
   const menuId = activeMenu?.id ?? null;
@@ -80,7 +95,10 @@ export default async function PublicMenuPage({ params }: PageProps) {
   const theme = ALLOWED_THEMES.has(business.theme) ? business.theme : 'clasico';
   const brandColor = can('brand_custom', plan) ? business.brand_color : null;
   const logoUrl = can('brand_custom', plan) ? business.logo_url : null;
-  const heroImage = products.find((p) => p.image_url)?.image_url ?? '/demo/hero.jpg';
+  // Portada propia del menú: cada demo tiene una portada dedicada; los demás
+  // negocios caen en un degradado de marca (nunca en la foto de un producto,
+  // para evitar que la cabecera repita, por ejemplo, la hamburguesa del primer plato).
+  const heroImage = getDemoCover(business.slug);
 
   const vars = menuCssVars(theme, brandColor);
 
@@ -135,6 +153,7 @@ export default async function PublicMenuPage({ params }: PageProps) {
         products={products}
         zones={features.shippingZones ? zones : []}
         features={features}
+        coupons={publicCoupons}
       />
     </div>
   );

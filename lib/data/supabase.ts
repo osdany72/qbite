@@ -421,6 +421,27 @@ export const supabaseStore: DataStore = {
       .limit(100);
     return (data ?? []).map(normalizePaymentRequest);
   },
+  async getPaymentRequestByProviderPaymentId(providerPaymentId) {
+    const db = adminClient();
+    const { data } = await db
+      .from('payment_requests')
+      .select('*')
+      .eq('provider_payment_id', providerPaymentId)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    return data ? normalizePaymentRequest(data) : null;
+  },
+  async savePaymentLinkSecret(paymentId, secret) {
+    const db = adminClient();
+    const { error } = await db.from('payment_link_secrets').upsert({ payment_id: paymentId, secret });
+    if (error) throw new Error(`savePaymentLinkSecret: ${error.message}`);
+  },
+  async findPaymentLinkSecret(paymentId) {
+    const db = adminClient();
+    const { data } = await db.from('payment_link_secrets').select('secret').eq('payment_id', paymentId).maybeSingle();
+    return typeof data?.secret === 'string' ? data.secret : null;
+  },
   async findTransactionByHash(payRequestHash) {
     const db = adminClient();
     const { data } = await db

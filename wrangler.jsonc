@@ -36,9 +36,11 @@
     "ALLPAYS_PAYMENT_ID_PREMIUM_ANNUAL": "pay_2trbec9G9jCPSnW58fbDMU3z8GJBxf0H",
     "ALLPAYS_PAYMENT_ID_PREMIUM_LIFETIME": "pay_B0DpcVF7aXPMhf7nwFJpY1XtShbNyi1h",
     "ALLPAYS_WEBHOOK_BASE_URL": "https://qbite.qbitehq.workers.dev/api/payments/allpays/webhook",
+    "ALLPAYS_POLYGON_ADDRESS": "0xb310B8536D83AeAE4533186C3eE3661B63D6C0f5",
+    "ALLPAYS_DYNAMIC_CHECKOUTS": "true",
     "ALLPAYS_SIGNATURE_HEADER": "X-AllPays-Signature",
     "ALLPAYS_SIGNATURE_PAYLOAD": "auto",
-    "ALLPAYS_VERIFY_AMOUNT": "false",
+    "ALLPAYS_VERIFY_AMOUNT": "true",
     "EMAIL_FROM": "Qbite <avisos@qbite.app>",
     "ADMIN_EMAIL": "osd107272@gmail.com"
   }

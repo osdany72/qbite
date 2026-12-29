@@ -70,8 +70,8 @@ function printTicket(order: OrderWithItems, business: Business) {
     ${business.phone ? `<div>${escapeHtml(business.phone)}</div>` : ''}</div>
     <div class="line"></div>
     <div><strong>PEDIDO #${SHORT_ID(order.id)}</strong> · ${escapeHtml(ORDER_STATUS_LABEL[order.status] ?? order.status)}</div>
-    <div>${escapeHtml(formatDateTime(order.created_at))}</div>
-    ${order.scheduled_for ? `<div><strong>PROGRAMADO:</strong> ${escapeHtml(formatDateTime(order.scheduled_for))}</div>` : ''}
+    <div>${escapeHtml(formatDateTime(order.created_at, { timeZone: business.timezone }))}</div>
+    ${order.scheduled_for ? `<div><strong>PROGRAMADO:</strong> ${escapeHtml(formatDateTime(order.scheduled_for, { timeZone: business.timezone }))}</div>` : ''}
     <div class="line"></div>
     <div><strong>Cliente:</strong> ${escapeHtml(order.customer_name)}</div>
     <div><strong>Tel:</strong> ${escapeHtml(order.customer_phone)}</div>
@@ -172,6 +172,9 @@ export function OrdersClient({
   const canPush = can('push_sound', plan);
   const canPrint = can('thermal_print', plan);
   const canExport = can('csv_export', plan);
+  // Fechas en la zona horaria del negocio: evita diferencias servidor/cliente en la hidratación.
+  const tz = business.timezone || undefined;
+  const fmtDateTime = (iso: string) => formatDateTime(iso, tz ? { timeZone: tz } : undefined);
 
   React.useEffect(() => {
     try {
@@ -410,7 +413,9 @@ export function OrdersClient({
                       <span className="font-mono text-xs font-extrabold text-muted">#{SHORT_ID(o.id)}</span>
                       <Badge variant={STATUS_BADGE[o.status]}>{ORDER_STATUS_LABEL[o.status] ?? o.status}</Badge>
                       {o.scheduled_for && <Badge variant="outline">Programado</Badge>}
-                      <span className="text-xs text-muted">{formatDateTime(o.created_at)}</span>
+                      <span className="text-xs text-muted" suppressHydrationWarning>
+                        {fmtDateTime(o.created_at)}
+                      </span>
                     </div>
                     <p className="mt-1.5 text-base font-extrabold text-ink">{o.customer_name}</p>
                     <p className="mt-0.5 line-clamp-1 text-sm text-ink-2">
@@ -454,7 +459,7 @@ export function OrdersClient({
         {selected && (
           <DialogContent
             title={`Pedido #${SHORT_ID(selected.id)}`}
-            description={`${formatDateTime(selected.created_at)} · ${ORDER_STATUS_LABEL[selected.status]}`}
+            description={`${fmtDateTime(selected.created_at)} · ${ORDER_STATUS_LABEL[selected.status]}`}
             className="max-w-xl"
           >
             <div className="space-y-5 p-5" data-testid="order-detail">
@@ -504,7 +509,7 @@ export function OrdersClient({
                   {selected.scheduled_for && (
                     <p className="sm:col-span-2">
                       <span className="block text-[11px] font-extrabold uppercase tracking-wide text-muted">Programado para</span>
-                      <span className="font-bold text-ink">{formatDateTime(selected.scheduled_for)}</span>
+                      <span className="font-bold text-ink">{fmtDateTime(selected.scheduled_for)}</span>
                     </p>
                   )}
                   {selected.notes && (
