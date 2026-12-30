@@ -1,0 +1,34 @@
+# Qbite
+
+> Qbite es un menú digital con pedidos por WhatsApp para restaurantes, cafeterías, reposterías y emprendimientos de comida. Sin comisiones por venta.
+
+## Sitio
+
+- Home: https://qbite.qbitehq.workers.dev/
+- Menús de ejemplo: https://qbite.qbitehq.workers.dev/demos
+- Planes: https://qbite.qbitehq.workers.dev/#planes
+- Guías: https://qbite.qbitehq.workers.dev/guias
+- Herramientas gratis: https://qbite.qbitehq.workers.dev/herramientas
+- Generador de QR para menú: https://qbite.qbitehq.workers.dev/herramientas/generador-qr-menu
+- Calculadora de comisiones de delivery: https://qbite.qbitehq.workers.dev/herramientas/calculadora-comisiones-delivery
+
+## Guías
+
+- https://qbite.qbitehq.workers.dev/guias/como-hacer-un-menu-digital
+- https://qbite.qbitehq.workers.dev/guias/como-recibir-pedidos-por-whatsapp
+- https://qbite.qbitehq.workers.dev/guias/menu-qr-vs-apps-de-delivery
+- https://qbite.qbitehq.workers.dev/guias/como-cobrar-por-transfermovil-y-enzona
+- https://qbite.qbitehq.workers.dev/guias/fotos-de-comida-con-el-movil
+- https://qbite.qbitehq.workers.dev/guias/ideas-para-vender-mas-por-whatsapp
+
+## Landings
+
+- https://qbite.qbitehq.workers.dev/menu-digital-restaurantes
+- https://qbite.qbitehq.workers.dev/menu-qr-restaurante
+- https://qbite.qbitehq.workers.dev/pedidos-whatsapp-restaurante
+- https://qbite.qbitehq.workers.dev/digital-menu-restaurants
+
+## Contacto
+
+- Email: osd107272@gmail.com
+- WhatsApp: +53 51390291

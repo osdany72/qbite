@@ -1,9 +1,12 @@
 # Qbite — menú digital con pedidos por WhatsApp (SaaS)
 
-Qbite es una app SaaS para que un negocio de comida publique su carta con fotos y precios, comparta un link y un QR, y reciba pedidos ordenados por WhatsApp. Incluye panel de pedidos, analíticas, cupones, zonas de envío, equipo, informes y planes de pago con AllPays.
+Qbite es una app SaaS para que un negocio de comida publique su carta con fotos y precios, comparta un link y un QR, y reciba pedidos ordenados por WhatsApp. Incluye panel de pedidos, analíticas, cupones, zonas de envío, equipo, informes, métodos de pago configurables por negocio (efectivo, transferencia, PayPal, links de Stripe/Mercado Pago, métodos personalizados), propinas y planes de pago con AllPays.
 
-- **Stack**: Next.js 15 (App Router) + React 19 + TypeScript, Tailwind CSS 3.4, componentes estilo shadcn/ui (Radix), lucide-react, Supabase (Auth mágico, Postgres con RLS, Storage), Cloudflare Workers + OpenNext (deploy + cron), AllPays (pagos), Resend (correos de vencimiento), `qrcode`, `next-pwa`, `sharp`, Vitest y Playwright.
+**Web:** https://qbite.qbitehq.workers.dev · **Demos:** https://qbite.qbitehq.workers.dev/demos
+
+- **Stack**: Next.js 15 (App Router) + React 19 + TypeScript, Tailwind CSS 3.4, componentes estilo shadcn/ui (Radix), lucide-react, Supabase (Auth mágico, Postgres con RLS, Storage), Cloudflare Workers + OpenNext (deploy + cron), AllPays (pagos de los planes de Qbite), Resend (correos de vencimiento), `qrcode`, `next-pwa`, `sharp`, Vitest y Playwright.
 - **Idioma de la interfaz**: español (es-ES). Precios en USD.
+- **Guías públicas**: `/menu-digital-restaurantes`, `/menu-qr-restaurante`, `/pedidos-whatsapp-restaurante` y `/digital-menu-restaurants` (inglés).
 
 ## Inicio rápido
 
@@ -72,6 +75,7 @@ Ambos implementan la misma interfaz `DataStore` (`lib/store.ts`).
    - `supabase/migrations/0001_init.sql` — enums, tablas, funciones, triggers, RLS y RPC `decrement_product_stock`.
    - `supabase/migrations/0002_storage.sql` - bucket público `menu-images` y políticas de escritura por carpeta de usuario.
    - `supabase/migrations/0003_dynamic_payment_links.sql` - tabla `payment_link_secrets` (secret por `payment_id` dinámico, solo service role) y `payment_requests.provider_payment_id` indexado.
+   - `supabase/migrations/0004_payment_methods.sql` - tablas `payment_methods` y `tip_settings` por negocio (RLS), y columnas `payment_method`, `payment_discount`, `tip_amount`, `tip_percent` en `orders`.
    - `supabase/seed.sql` - (opcional, solo demos) negocio Sabor Criollo, productos, pedidos y analíticas con UUIDs fijos.
    - `supabase/seed-demos.sql` - (opcional, solo demos) Taquería El Fuego, Pizzería Bella Napoli, Heladería Polar y Café Altura; es idempotente y se regenera desde `lib/data/extra-demos.ts`.
 3. En Authentication → URL Configuration:
@@ -124,6 +128,11 @@ Los límites y permisos se definen en `lib/plans.ts` (`PLAN_LIMITS`, `can`, `eff
 ```
 app/
   page.tsx                      Landing (precios, capturas reales, galería #ejemplos)
+  menu-digital-restaurantes/    Landing SEO en español
+  menu-qr-restaurante/          Landing SEO de menú QR
+  pedidos-whatsapp-restaurante/ Landing SEO de pedidos por WhatsApp
+  digital-menu-restaurants/     Landing SEO en inglés
+  sitemap.ts / robots.ts        Sitemap y robots.txt dinámicos
   demos/                        Galería pública de los 5 menús de ejemplo
   login/                        Acceso (magic link o demo local)
   onboarding/                   Crear negocio
@@ -151,7 +160,7 @@ npm run build
 npm run test:e2e     # usa .data/e2e.json y el build de producción en el puerto 4173
 ```
 
-- **Unitarias** (`tests/unit`, 112 pruebas): precios/límites/vencimientos, cálculo de pedidos (precios, opciones, extras, cupones, zonas, stock), webhook AllPays (firma, idempotencia, concurrencia, reintentos, cambios de plan, checkout dinámico y verificación de importe), recordatorios y analíticas.
+- **Unitarias** (`tests/unit`, 113 pruebas): precios/límites/vencimientos, cálculo de pedidos (precios, opciones, extras, cupones, zonas, stock, métodos de pago, descuentos y propinas, incluido el flujo demo), webhook AllPays (firma, idempotencia, concurrencia, reintentos, cambios de plan, checkout dinámico y verificación de importe), recordatorios y analíticas.
 - **E2E** (`tests/e2e`, 22 pruebas): landing y precios, flujo completo de pedido en `/m/demo` con WhatsApp, panel (login demo, pedidos, QR, plan, crecimiento, ajustes, menú, logout) y APIs (control de acceso, validaciones, webhook, cron).
 
 ## Seguridad
@@ -174,6 +183,6 @@ Resumen (detalle en [`DEPLOY_CHECKLIST.md`](DEPLOY_CHECKLIST.md)):
 1. Sube el repo a GitHub e instala `@opennextjs/cloudflare` + Wrangler (ya incluidos).
 2. Ejecuta `npm run cf:build` y luego `npx opennextjs-cloudflare deploy` (o conecta el repo a Workers Builds). El Worker `qbite` usa `custom-worker.ts` con Cron Trigger diario (`0 13 * * *`).
 3. Configura las variables y secretos en Cloudflare (Workers → Settings → Variables and Secrets). Las variables públicas de producción están en `wrangler.jsonc`; los secretos (`SUPABASE_SERVICE_ROLE_KEY`, `ALLPAYS_PAYMENT_SECRET_*`, `CRON_SECRET`, `RESEND_API_KEY`) se cargan como secretos del Worker.
-4. Aplica migraciones (`0001` a `0003`) y seeds (`seed.sql`, `seed-demos.sql`) en Supabase y configura las Redirect URLs.
+4. Aplica migraciones (`0001` a `0004`) y seeds (`seed.sql`, `seed-demos.sql`) en Supabase y configura las Redirect URLs.
 5. Con checkout dinámico, el `callback_url` de cada link ya apunta a `https://qbite.qbitehq.workers.dev/api/payments/allpays/webhook`; no hace falta configurar una URL fija en AllPays.
 6. Verifica `/`, `/demos`, los 5 menús `/m/<slug>`, crea un pedido real, comprueba el panel y completa un pago de prueba para confirmar que el webhook activa el plan.

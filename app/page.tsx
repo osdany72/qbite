@@ -18,6 +18,7 @@ import {
 import { DemoShowcase } from '@/components/demo-showcase';
 import { PricingCards } from '@/components/pricing';
 import { SiteHeader } from '@/components/site-header';
+import { SEO_PAGES } from '@/lib/seo';
 
 const STEPS = [
   {
@@ -446,7 +447,7 @@ export default async function HomePage({
 
       <footer className="relative border-t border-line bg-card/60">
         <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-start sm:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-10 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-sm">
             <p className="flex items-center gap-2.5 text-lg font-black tracking-tight text-ink">
               <img src="/icon.svg" alt="" width={32} height={32} className="h-8 w-8 drop-shadow-sm" aria-hidden />
@@ -456,14 +457,21 @@ export default async function HomePage({
               Menú digital con pedidos por WhatsApp para restaurantes, cafeterías, reposterías y emprendimientos de comida.
             </p>
           </div>
-          <nav className="grid grid-cols-2 gap-x-12 gap-y-2 text-sm font-semibold text-ink-2" aria-label="Pie de página">
+          <nav className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm font-semibold text-ink-2 sm:grid-cols-3 lg:max-w-xl" aria-label="Pie de página">
             <Link href="/demos" className="hover:text-accent">Menús de ejemplo</Link>
             <Link href="/m/demo" className="hover:text-accent">Sabor Criollo</Link>
+            <Link href="/guias" className="hover:text-accent">Guías</Link>
+            <Link href="/herramientas" className="hover:text-accent">Herramientas gratis</Link>
             <Link href="/#planes" className="hover:text-accent">Planes</Link>
             <Link href="/login" className="hover:text-accent">Iniciar sesión</Link>
+            {SEO_PAGES.map((page) => (
+              <Link key={page.path} href={page.path} className="hover:text-accent">
+                {page.label}
+              </Link>
+            ))}
             <Link href="/legal/terminos" className="hover:text-accent">Términos</Link>
             <Link href="/legal/privacidad" className="hover:text-accent">Privacidad</Link>
-            <a href="mailto:osd107272@gmail.com" className="hover:text-accent">osd107272@gmail.com</a>
+            <a href="mailto:osd107272@gmail.com" className="break-words hover:text-accent">osd107272@gmail.com</a>
             <a href="https://wa.me/5351390291?text=Hola%2C%20tengo%20una%20duda%20sobre%20Qbite" target="_blank" rel="noopener noreferrer" className="hover:text-accent">Soporte WhatsApp</a>
           </nav>
         </div>
