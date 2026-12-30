@@ -84,7 +84,10 @@ function printTicket(order: OrderWithItems, business: Business) {
       <tr><td>Subtotal</td><td style="text-align:right">${money(order.subtotal, order.currency)}</td></tr>
       ${order.discount > 0 ? `<tr><td>Descuento</td><td style="text-align:right">-${money(order.discount, order.currency)}</td></tr>` : ''}
       ${order.delivery_cost > 0 ? `<tr><td>Envío</td><td style="text-align:right">${money(order.delivery_cost, order.currency)}</td></tr>` : ''}
-      <tr><td class="big">TOTAL</td><td class="big" style="text-align:right">${money(order.total, order.currency)}</td></tr>
+      ${order.payment_discount > 0 ? `<tr><td>Desc. pago</td><td style="text-align:right">-${money(order.payment_discount, order.currency)}</td></tr>` : ''}
+       ${order.tip_amount > 0 ? `<tr><td>Propina (${order.tip_percent}%)</td><td style="text-align:right">+${money(order.tip_amount, order.currency)}</td></tr>` : ''}
+       ${order.payment_method ? `<tr><td>Pago</td><td style="text-align:right">${escapeHtml(order.payment_method)}</td></tr>` : ''}
+       <tr><td class="big">TOTAL</td><td class="big" style="text-align:right">${money(order.total, order.currency)}</td></tr>
     </table>
     ${order.notes ? `<div class="line"></div><div><strong>Nota:</strong> ${escapeHtml(order.notes)}</div>` : ''}
     <div class="line"></div>
@@ -516,6 +519,19 @@ export function OrdersClient({
                     <p className="sm:col-span-2">
                       <span className="block text-[11px] font-extrabold uppercase tracking-wide text-muted">Nota del cliente</span>
                       <span className="text-ink-2">{selected.notes}</span>
+                    </p>
+                  )}
+                  {selected.payment_method && (
+                    <p className="sm:col-span-2">
+                      <span className="block text-[11px] font-extrabold uppercase tracking-wide text-muted">Método de pago</span>
+                      <span className="font-bold text-ink">{selected.payment_method}</span>
+                      {selected.payment_discount > 0 && <span className="ml-2 text-xs text-muted">(descuento {money(selected.payment_discount, selected.currency)})</span>}
+                    </p>
+                  )}
+                  {selected.tip_amount > 0 && (
+                    <p className="sm:col-span-2">
+                      <span className="block text-[11px] font-extrabold uppercase tracking-wide text-muted">Propina ({selected.tip_percent}%)</span>
+                      <span className="font-bold text-ink">{money(selected.tip_amount, selected.currency)}</span>
                     </p>
                   )}
                 </div>

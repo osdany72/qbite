@@ -56,8 +56,8 @@ export default function TerminosPage() {
             <h2 className="font-display text-2xl text-ink">7. Contacto</h2>
             <p className="mt-2">
               Para dudas sobre estos términos escríbenos a{' '}
-              <a href="mailto:hola@qbite.app" className="font-semibold text-accent underline">
-                hola@qbite.app
+              <a href="mailto:osd107272@gmail.com" className="font-semibold text-accent underline">
+                osd107272@gmail.com
               </a>
               .
             </p>

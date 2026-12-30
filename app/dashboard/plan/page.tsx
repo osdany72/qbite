@@ -87,7 +87,7 @@ export default async function PlanPage({
         <div className="flex items-start gap-3 rounded-2xl border border-red-300 bg-red-50 p-4 text-sm text-red-950 dark:border-red-800 dark:bg-red-950/40 dark:text-red-100">
           <Info className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
           <p>
-            <strong>El pago no se completó.</strong> No se realizó ningún cargo. Puedes intentarlo de nuevo cuando quieras o escribirnos a hola@qbite.app.
+            <strong>El pago no se completó.</strong> No se realizó ningún cargo. Puedes intentarlo de nuevo cuando quieras o escribirnos a osd107272@gmail.com.
           </p>
         </div>
       )}
@@ -255,7 +255,7 @@ export default async function PlanPage({
         <Link href="/legal/terminos" className="font-semibold text-accent underline">
           términos del servicio
         </Link>
-        . Los pagos son procesados por AllPays. Si tienes un problema con un cobro, escríbenos a hola@qbite.app con la fecha y el importe.
+        . Los pagos son procesados por AllPays. Si tienes un problema con un cobro, escríbenos a osd107272@gmail.com con la fecha y el importe.
       </p>
     </div>
   );

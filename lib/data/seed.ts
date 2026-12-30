@@ -380,6 +380,10 @@ export function buildDemoData(opts: { ownerId: string; withOrders?: boolean; wit
       notes: 'Tocar el timbre dos veces.',
       scheduled_for: null,
       whatsapp_message: null,
+      payment_method: null,
+      payment_discount: 0,
+      tip_amount: 0,
+      tip_percent: 0,
       created_at: hoursAgo(0.3),
       updated_at: hoursAgo(0.3),
     });
@@ -405,6 +409,10 @@ export function buildDemoData(opts: { ownerId: string; withOrders?: boolean; wit
       notes: null,
       scheduled_for: null,
       whatsapp_message: null,
+      payment_method: null,
+      payment_discount: 0,
+      tip_amount: 0,
+      tip_percent: 0,
       created_at: hoursAgo(26),
       updated_at: hoursAgo(25),
     });

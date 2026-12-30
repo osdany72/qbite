@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser, isLocalMode } from '@/lib/auth';
 import { adminClient } from '@/lib/supabase/admin';
+import { verifyOrigin } from '@/lib/csrf';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -28,6 +29,7 @@ function checkRate(ip: string, limit = 10): boolean {
 
 /** Sube una imagen (producto/logo) al bucket menu-images de Supabase Storage. */
 export async function POST(req: NextRequest) {
+  if (!verifyOrigin(req)) return NextResponse.json({ ok: false, error: 'Origen no permitido.' }, { status: 403 });
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
   if (!checkRate(ip)) return NextResponse.json({ ok: false, error: 'Demasiadas solicitudes. Espera un momento.' }, { status: 429 });
 

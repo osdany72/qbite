@@ -4,6 +4,7 @@ import { getStore } from '@/lib/data';
 import { createOrderFromPublic } from '@/lib/orders-server';
 import { effectivePlan, historyDays } from '@/lib/plans';
 import type { CreateOrderInput } from '@/lib/types';
+import { verifyOrigin } from '@/lib/csrf';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -59,6 +60,7 @@ export async function GET(req: NextRequest) {
 
 /** Crear pedido desde el menú público. Público (sin sesión), valida todo en el servidor. */
 export async function POST(req: NextRequest) {
+  if (!verifyOrigin(req)) return NextResponse.json({ ok: false, error: 'Origen no permitido.' }, { status: 403 });
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
   if (!checkRate(ip, 20)) return NextResponse.json({ ok: false, error: 'Demasiadas solicitudes. Espera un momento.' }, { status: 429 });
 

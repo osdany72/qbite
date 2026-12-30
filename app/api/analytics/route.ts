@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getStore } from '@/lib/data';
+import { verifyOrigin } from '@/lib/csrf';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,6 +23,7 @@ function checkRate(ip: string): boolean {
 
 /** Tracking público y anónimo de visitas al menú (para analíticas Premium). */
 export async function POST(req: NextRequest) {
+  if (!verifyOrigin(req)) return new NextResponse(null, { status: 403 });
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
   if (!checkRate(ip)) return new NextResponse(null, { status: 429 });
 

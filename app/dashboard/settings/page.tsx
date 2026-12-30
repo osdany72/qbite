@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { SettingsForm } from '@/components/dashboard/settings-form';
+import { PaymentMethodsSettings } from '@/components/dashboard/payment-methods-settings';
 import { getCurrentUser } from '@/lib/auth';
 import { getStore } from '@/lib/data';
 import { can, effectivePlan } from '@/lib/plans';
@@ -15,6 +16,10 @@ export default async function SettingsPage() {
   if (!business) redirect('/onboarding');
 
   const plan = effectivePlan(business);
+  const [paymentMethods, tipSettings] = await Promise.all([
+    store.listPaymentMethods(business.id),
+    store.getTipSettings(business.id),
+  ]);
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
@@ -32,6 +37,11 @@ export default async function SettingsPage() {
           customDomain: can('custom_domain', plan),
           pdfReports: can('pdf_reports', plan),
         }}
+      />
+      <PaymentMethodsSettings
+        business={business}
+        initialMethods={paymentMethods}
+        initialTipSettings={tipSettings}
       />
     </div>
   );

@@ -10,7 +10,7 @@ import {
   type PricedLine,
 } from './orders';
 import { can, effectivePlan } from './plans';
-import { isOpenNow, normalizePhone, waLink } from './utils';
+import { isOpenNow, normalizePhone, round2, waLink } from './utils';
 
 export type CreateOrderResult =
   | { ok: true; order: OrderWithItems; whatsappUrl: string | null }
@@ -63,6 +63,29 @@ export async function createOrderFromPublic(
     couponId = coupon?.id ?? null;
   }
 
+  // Método de pago y descuento por método
+  const paymentMethod = input.paymentMethod ?? null;
+  let paymentDiscount = 0;
+  if (paymentMethod) {
+    try {
+      const methods = await store.listPaymentMethods(business.id);
+      const pm = methods.find((m) => m.method_type === paymentMethod && m.enabled);
+      if (pm && pm.discount_percent > 0) {
+        paymentDiscount = round2((priced.subtotal * pm.discount_percent) / 100);
+      }
+    } catch {
+      // si falla, sin descuento por pago
+    }
+  }
+
+  // Propina
+  const tipPercent = input.tipPercent ?? 0;
+  const tipSettings = await store.getTipSettings(business.id).catch(() => null);
+  let tipAmount = 0;
+  if (tipSettings?.enabled && tipPercent > 0) {
+    tipAmount = round2((priced.subtotal * tipPercent) / 100);
+  }
+
   // Entrega
   const fulfillment = input.fulfillment === 'delivery' ? 'delivery' : 'pickup';
   let zone = null;
@@ -79,6 +102,8 @@ export async function createOrderFromPublic(
     fulfillment,
     business,
     zone,
+    paymentDiscount,
+    tipAmount,
   });
   if (!totals.ok) return { ok: false, status: 400, error: totals.error };
 
@@ -145,6 +170,10 @@ export async function createOrderFromPublic(
       notes: input.notes ?? null,
       scheduled_for: scheduledFor,
       whatsapp_message: whatsappMessage,
+      payment_method: paymentMethod,
+      payment_discount: totals.payment_discount,
+      tip_amount: totals.tip_amount,
+      tip_percent: tipPercent,
     },
     priced.lines.map((l) => ({
       product_id: l.product.id,
@@ -184,6 +213,8 @@ function sanitizeOrderInput(raw: CreateOrderInput): CreateOrderInput | null {
   const phone = String(raw.customer?.phone ?? '').trim().slice(0, 30);
   const address = raw.customer?.address ? String(raw.customer.address).trim().slice(0, 240) : null;
   const notes = raw.notes ? String(raw.notes).trim().slice(0, 500) : null;
+  const paymentMethod = raw.paymentMethod ? String(raw.paymentMethod).trim().slice(0, 30) : null;
+  const tipPercent = raw.tipPercent ? Math.max(0, Math.min(100, Number(raw.tipPercent))) : 0;
   if (!slug || name.length < 2 || phone.replace(/\D/g, '').length < 5) return null;
   if (!Array.isArray(raw.items) || raw.items.length === 0) return null;
   return {
@@ -195,5 +226,7 @@ function sanitizeOrderInput(raw: CreateOrderInput): CreateOrderInput | null {
     zoneId: raw.zoneId ? String(raw.zoneId) : null,
     notes,
     scheduledFor: raw.scheduledFor ? String(raw.scheduledFor) : null,
+    paymentMethod: paymentMethod as CreateOrderInput['paymentMethod'],
+    tipPercent,
   };
 }

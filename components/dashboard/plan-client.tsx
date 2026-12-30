@@ -223,7 +223,7 @@ export function PlanCheckout({
           <ExternalLink className="h-3.5 w-3.5" aria-hidden /> allpays.co
         </span>
         <span>Moneda: USD</span>
-        <span>¿Problemas para pagar? Escríbenos a hola@qbite.app y te ayudamos a activar tu plan.</span>
+        <span>¿Problemas para pagar? Escríbenos a osd107272@gmail.com y te ayudamos a activar tu plan.</span>
       </div>
     </div>
   );

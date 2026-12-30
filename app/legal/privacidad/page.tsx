@@ -52,8 +52,8 @@ export default function PrivacidadPage() {
             <h2 className="font-display text-2xl text-ink">5. Tus derechos</h2>
             <p className="mt-2">
               Puedes acceder, corregir, exportar o eliminar tus datos escribiendo a{' '}
-              <a href="mailto:hola@qbite.app" className="font-semibold text-accent underline">
-                hola@qbite.app
+              <a href="mailto:osd107272@gmail.com" className="font-semibold text-accent underline">
+                osd107272@gmail.com
               </a>
               . También puedes actualizar la mayoría de los datos directamente desde tu panel.
             </p>

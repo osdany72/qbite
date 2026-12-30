@@ -7,6 +7,7 @@ import type {
   Menu,
   Order,
   OrderItem,
+  PaymentMethod,
   PaymentRequest,
   PaymentStatus,
   PaymentTransaction,
@@ -14,6 +15,7 @@ import type {
   Section,
   ShippingZone,
   StaffMember,
+  TipSettings,
 } from '../types';
 import type { DataStore } from '../store';
 
@@ -56,6 +58,9 @@ export function normalizeOrder(row: Record<string, unknown>): Order {
     discount: num(row.discount),
     delivery_cost: num(row.delivery_cost),
     total: num(row.total),
+    payment_discount: num(row.payment_discount),
+    tip_amount: num(row.tip_amount),
+    tip_percent: num(row.tip_percent),
   };
 }
 
@@ -80,6 +85,24 @@ function normalizeCoupon(row: Record<string, unknown>): Coupon {
 
 function normalizeZone(row: Record<string, unknown>): ShippingZone {
   return { ...(row as unknown as ShippingZone), cost: num(row.cost), min_order: num(row.min_order) };
+}
+
+function normalizePaymentMethod(row: Record<string, unknown>): PaymentMethod {
+  return {
+    ...(row as unknown as PaymentMethod),
+    discount_percent: num(row.discount_percent),
+    account_info: (row.account_info && typeof row.account_info === 'object' ? row.account_info : {}) as Record<string, unknown>,
+    display_order: num(row.display_order),
+  };
+}
+
+function normalizeTipSettings(row: Record<string, unknown>): TipSettings {
+  return {
+    ...(row as unknown as TipSettings),
+    options: Array.isArray(row.options) ? (row.options as number[]) : [0, 5, 10, 15, 20],
+    custom_allowed: Boolean(row.custom_allowed ?? true),
+    label: String(row.label ?? '¿Deseas dejar propina?'),
+  };
 }
 
 function normalizePaymentRequest(row: Record<string, unknown>): PaymentRequest {
@@ -327,6 +350,45 @@ export const supabaseStore: DataStore = {
     const db = adminClient();
     const { error } = await db.from('shipping_zones').delete().eq('id', id);
     if (error) throw new Error(`deleteZone: ${error.message}`);
+  },
+
+  // payment methods
+  async listPaymentMethods(businessId) {
+    const db = adminClient();
+    const { data } = await db.from('payment_methods').select('*').eq('business_id', businessId).order('display_order', { ascending: true });
+    return (data ?? []).map(normalizePaymentMethod);
+  },
+  async upsertPaymentMethod(input) {
+    const db = adminClient();
+    const { data, error } = await db
+      .from('payment_methods')
+      .upsert(input, { onConflict: 'business_id,method_type' })
+      .select('*')
+      .single();
+    if (error) throw new Error(`upsertPaymentMethod: ${error.message}`);
+    return normalizePaymentMethod(data);
+  },
+  async deletePaymentMethod(id) {
+    const db = adminClient();
+    const { error } = await db.from('payment_methods').delete().eq('id', id);
+    if (error) throw new Error(`deletePaymentMethod: ${error.message}`);
+  },
+
+  // tip settings
+  async getTipSettings(businessId) {
+    const db = adminClient();
+    const { data } = await db.from('tip_settings').select('*').eq('business_id', businessId).maybeSingle();
+    return data ? normalizeTipSettings(data) : null;
+  },
+  async upsertTipSettings(input) {
+    const db = adminClient();
+    const { data, error } = await db
+      .from('tip_settings')
+      .upsert(input, { onConflict: 'business_id' })
+      .select('*')
+      .single();
+    if (error) throw new Error(`upsertTipSettings: ${error.message}`);
+    return normalizeTipSettings(data);
   },
 
   async listStaff(businessId) {

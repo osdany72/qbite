@@ -189,7 +189,7 @@ describe('computeTotals', () => {
 
   it('recogida en el local no cobra envío', () => {
     const r = computeTotals({ subtotal: 20, discount: 2, fulfillment: 'pickup', business });
-    expect(r).toEqual({ ok: true, subtotal: 20, discount: 2, delivery_cost: 0, total: 18 });
+    expect(r).toEqual({ ok: true, subtotal: 20, discount: 2, delivery_cost: 0, total: 18, payment_discount: 0, tip_amount: 0 });
   });
 
   it('delivery sin zonas usa costo general y exige mínimo', () => {
@@ -199,6 +199,8 @@ describe('computeTotals', () => {
       discount: 0,
       delivery_cost: 2,
       total: 22,
+      payment_discount: 0,
+      tip_amount: 0,
     });
     const low = computeTotals({ subtotal: 9.99, discount: 0, fulfillment: 'delivery', business });
     expect(low.ok).toBe(false);
@@ -207,7 +209,7 @@ describe('computeTotals', () => {
   it('delivery con zona usa el costo y mínimo de la zona (aunque el negocio tenga otros)', () => {
     const zone = { cost: 3.5, min_order: 15, is_active: true };
     const r = computeTotals({ subtotal: 18, discount: 1.8, fulfillment: 'delivery', business, zone });
-    expect(r).toEqual({ ok: true, subtotal: 18, discount: 1.8, delivery_cost: 3.5, total: 19.7 });
+    expect(r).toEqual({ ok: true, subtotal: 18, discount: 1.8, delivery_cost: 3.5, total: 19.7, payment_discount: 0, tip_amount: 0 });
     expect(computeTotals({ subtotal: 14.99, discount: 0, fulfillment: 'delivery', business, zone }).ok).toBe(false);
     expect(
       computeTotals({ subtotal: 18, discount: 0, fulfillment: 'delivery', business, zone: { ...zone, is_active: false } }).ok

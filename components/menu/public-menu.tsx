@@ -23,7 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import type { OptionChoice, Product, Section, ShippingZone } from '@/lib/types';
+import type { CreateOrderInput, OptionChoice, PaymentMethod, Product, Section, ShippingZone, TipSettings } from '@/lib/types';
 import { cn, money } from '@/lib/utils';
 
 // ============================================================
@@ -70,6 +70,8 @@ export interface PublicCoupon {
   value: number;
 }
 
+
+
 export interface PublicMenuProps {
   business: PublicMenuBusiness;
   heroImage: string | null;
@@ -79,6 +81,12 @@ export interface PublicMenuProps {
   features: PublicMenuFeatures;
   /** Cupones activos y vigentes que se muestran como tira de promociones. */
   coupons?: PublicCoupon[];
+  /** Métodos de pago habilitados por el negocio. */
+  paymentMethods?: PaymentMethod[];
+  /** Configuración de propina del negocio. */
+  tipSettings?: TipSettings | null;
+  /** Si es un menú demo, los pagos no funcionan de verdad. */
+  isDemo?: boolean;
 }
 
 interface CartOption {
@@ -150,7 +158,7 @@ function lineKey(line: Omit<CartLine, 'key'>) {
 // Componente
 // ============================================================
 
-export function PublicMenu({ business, heroImage, sections, products, zones, features, coupons = [] }: PublicMenuProps) {
+export function PublicMenu({ business, heroImage, sections, products, zones, features, coupons = [], paymentMethods = [], tipSettings = null, isDemo = false }: PublicMenuProps) {
   const cur = business.primaryCurrency;
   const activeZones = React.useMemo(
     () => (features.shippingZones ? zones.filter((z) => z.is_active) : []),
@@ -454,6 +462,9 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
   const [couponLoading, setCouponLoading] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
   const [checkoutError, setCheckoutError] = React.useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = React.useState<string | null>(null);
+  const [tipPercent, setTipPercent] = React.useState<number>(0);
+  const [tipCustom, setTipCustom] = React.useState('');
 
   React.useEffect(() => {
     setMinScheduled(toLocalInputValue(new Date(Date.now() + 10 * 60 * 1000)));
@@ -481,7 +492,23 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
     return round2(Math.min(subtotal, coupon.value));
   }, [coupon, subtotal]);
 
-  const total = Math.max(0, round2(subtotal - discount + deliveryCost));
+  const paymentDiscountPercent = React.useMemo(() => {
+    if (!paymentMethod) return 0;
+    const pm = paymentMethods.find((m) => m.method_type === paymentMethod);
+    return pm ? Number(pm.discount_percent) || 0 : 0;
+  }, [paymentMethod, paymentMethods]);
+
+  const paymentDiscount = React.useMemo(() => {
+    if (paymentDiscountPercent <= 0) return 0;
+    return round2((subtotal * paymentDiscountPercent) / 100);
+  }, [subtotal, paymentDiscountPercent]);
+
+  const tipAmount = React.useMemo(() => {
+    if (!tipSettings?.enabled || tipPercent <= 0) return 0;
+    return round2((subtotal * tipPercent) / 100);
+  }, [subtotal, tipPercent, tipSettings]);
+
+  const total = Math.max(0, round2(subtotal - discount - paymentDiscount + deliveryCost + tipAmount));
 
   function chooseFulfillment(mode: 'pickup' | 'delivery') {
     setFulfillment(mode);
@@ -622,6 +649,8 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
           zoneId: fulfillment === 'delivery' && selectedZone ? selectedZone.id : null,
           notes: orderNotes.trim() || null,
           scheduledFor: scheduledIso,
+          paymentMethod: paymentMethod as CreateOrderInput['paymentMethod'],
+          tipPercent,
         }),
       });
       const data = (await res.json().catch(() => null)) as
@@ -632,6 +661,32 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
         setCheckoutError((data && 'error' in data && data.error) || 'No pudimos guardar tu pedido. Inténtalo de nuevo.');
         return;
       }
+
+      // Si el método de pago requiere redirección, redirigir a la pasarela
+      const pm = paymentMethods.find((m) => m.method_type === paymentMethod);
+      if (pm && (paymentMethod === 'paypal' || paymentMethod === 'stripe' || paymentMethod === 'mercadopago' || paymentMethod === 'custom')) {
+        const accountInfo = pm.account_info || {};
+        let redirectUrl = '';
+        if (paymentMethod === 'paypal') {
+          const base = String(accountInfo.paypal_me_link || '');
+          if (base) redirectUrl = `${base.replace(/\/$/, '')}/${data.total.toFixed(2)}`;
+        } else if (paymentMethod === 'stripe') {
+          redirectUrl = String(accountInfo.payment_link || '');
+        } else if (paymentMethod === 'mercadopago') {
+          redirectUrl = String(accountInfo.payment_link || '');
+        } else if (paymentMethod === 'custom') {
+          redirectUrl = String(accountInfo.payment_url || '');
+        }
+        if (redirectUrl) {
+          if (isDemo) {
+            toast.info('Este es un menú demo. En un menú real, serías redirigido a la pasarela de pago. ¡Crea tu propio menú gratis para probarlo!');
+          } else {
+            // Abrir en nueva pestaña y mostrar éxito
+            window.open(redirectUrl, '_blank', 'noopener,noreferrer');
+          }
+        }
+      }
+
       setSuccess({
         orderId: data.orderId,
         shortId: shortOrderId(data.orderId),
@@ -1654,6 +1709,101 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
                   </div>
                 )}
 
+                {/* Método de pago */}
+                {paymentMethods.length > 0 && (
+                  <div>
+                    <h3 className="mb-2 text-sm font-extrabold uppercase tracking-wide">Método de pago</h3>
+                    <div className="space-y-2">
+                      {paymentMethods.map((pm) => {
+                        const selected = paymentMethod === pm.method_type;
+                        const labels: Record<string, string> = {
+                          cash: 'Efectivo',
+                          transfermovil: 'Transfermóvil',
+                          enzona: 'EnZona',
+                          paypal: 'PayPal',
+                          stripe: 'Tarjeta (Stripe)',
+                          mercadopago: 'MercadoPago',
+                          custom: 'Otro método',
+                        };
+                        const discount = Number(pm.discount_percent) || 0;
+                        return (
+                          <button
+                            key={pm.id}
+                            type="button"
+                            onClick={() => { setPaymentMethod(pm.method_type); setCheckoutError(null); }}
+                            className={cn('flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-sm transition-colors', selected && 'ring-2')}
+                            style={selected ? { borderColor: 'var(--m-accent)', backgroundColor: 'var(--m-accent-soft)', color: 'var(--m-accent-strong)' } : { borderColor: 'var(--m-border)' }}
+                            data-testid={`payment-method-${pm.method_type}`}
+                          >
+                            <span className="font-extrabold">{labels[pm.method_type] || pm.method_type}</span>
+                            {discount > 0 && <span className="text-xs font-bold">-{discount}%</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {paymentMethod && (paymentMethod === 'transfermovil' || paymentMethod === 'enzona') && (
+                      <div className="mt-2 rounded-xl border p-3 text-xs" style={{ borderColor: 'var(--m-border)', backgroundColor: 'var(--m-surface-2)' }}>
+                        {isDemo && <p className="mb-1 font-bold" style={{ color: 'var(--m-accent-strong)' }}>⚠️ Menú demo — en un menú real aquí verías los datos reales del negocio.</p>}
+                        {paymentMethod === 'transfermovil' && (
+                          <p className="m-muted">
+                            Transfiere al número <strong>{String(paymentMethods.find((m) => m.method_type === 'transfermovil')?.account_info?.phone || '')}</strong>
+                            {paymentMethods.find((m) => m.method_type === 'transfermovil')?.account_info?.name ? ` (${String(paymentMethods.find((m) => m.method_type === 'transfermovil')?.account_info?.name)})` : ''}.
+                            El negocio confirmará tu pago.
+                          </p>
+                        )}
+                        {paymentMethod === 'enzona' && (
+                          <p className="m-muted">
+                            Transfiere a la cuenta <strong>{String(paymentMethods.find((m) => m.method_type === 'enzona')?.account_info?.account_number || '')}</strong>
+                            {paymentMethods.find((m) => m.method_type === 'enzona')?.account_info?.name ? ` (${String(paymentMethods.find((m) => m.method_type === 'enzona')?.account_info?.name)})` : ''}.
+                            El negocio confirmará tu pago.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Propina */}
+                {tipSettings?.enabled && (
+                  <div>
+                    <h3 className="mb-2 text-sm font-extrabold uppercase tracking-wide">{tipSettings.label || '¿Deseas dejar propina?'}</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {(tipSettings.options || [0, 5, 10, 15, 20]).map((opt) => (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => { setTipPercent(opt); setTipCustom(''); }}
+                          className={cn('rounded-full border px-4 py-2 text-sm font-bold transition-colors', tipPercent === opt && 'ring-2')}
+                          style={tipPercent === opt ? { borderColor: 'var(--m-accent)', backgroundColor: 'var(--m-accent-soft)', color: 'var(--m-accent-strong)' } : { borderColor: 'var(--m-border)' }}
+                          data-testid={`tip-${opt}`}
+                        >
+                          {opt === 0 ? 'Sin propina' : `${opt}%`}
+                        </button>
+                      ))}
+                      {tipSettings.custom_allowed && (
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="number"
+                            min="0"
+                            max="100"
+                            value={tipCustom}
+                            onChange={(e) => { setTipCustom(e.target.value); const v = Number(e.target.value); if (v >= 0 && v <= 100) setTipPercent(v); }}
+                            placeholder="%"
+                            className="m-input w-16 text-center text-sm"
+                            data-testid="tip-custom"
+                          />
+                          <span className="text-xs font-bold">%</span>
+                        </div>
+                      )}
+                    </div>
+                    {tipPercent > 0 && (
+                      <p className="m-muted mt-1.5 text-xs">
+                        Propina ({tipPercent}%): {money(tipAmount, cur)}
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 {/* Resumen */}
                 <div className="rounded-2xl border p-4" style={{ borderColor: 'var(--m-border)', backgroundColor: 'var(--m-surface-2)' }}>
                   <dl className="space-y-1.5 text-sm">
@@ -1665,6 +1815,18 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
                       <div className="flex justify-between" style={{ color: 'var(--m-accent-strong)' }} data-testid="summary-discount">
                         <dt>Descuento{coupon ? ` (${coupon.code})` : ''}</dt>
                         <dd className="font-bold">-{money(discount, cur)}</dd>
+                      </div>
+                    )}
+                    {paymentDiscount > 0 && (
+                      <div className="flex justify-between" style={{ color: 'var(--m-accent-strong)' }} data-testid="summary-payment-discount">
+                        <dt>Descuento por pago ({paymentDiscountPercent}%)</dt>
+                        <dd className="font-bold">-{money(paymentDiscount, cur)}</dd>
+                      </div>
+                    )}
+                    {tipAmount > 0 && (
+                      <div className="flex justify-between" data-testid="summary-tip">
+                        <dt className="m-muted">Propina ({tipPercent}%)</dt>
+                        <dd className="font-bold">+{money(tipAmount, cur)}</dd>
                       </div>
                     )}
                     {fulfillment === 'delivery' && (

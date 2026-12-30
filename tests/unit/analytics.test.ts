@@ -32,6 +32,10 @@ function order(
     notes: null,
     scheduled_for: null,
     whatsapp_message: null,
+    payment_method: null,
+    payment_discount: 0,
+    tip_amount: 0,
+    tip_percent: 0,
     created_at: iso,
     updated_at: iso,
     items: items.map((it, i) => ({

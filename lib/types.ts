@@ -104,6 +104,31 @@ export interface Product {
   updated_at: string;
 }
 
+export type PaymentMethodType = 'cash' | 'transfermovil' | 'enzona' | 'paypal' | 'stripe' | 'mercadopago' | 'custom';
+
+export interface PaymentMethod {
+  id: string;
+  business_id: string;
+  method_type: PaymentMethodType;
+  enabled: boolean;
+  discount_percent: number;
+  account_info: Record<string, unknown>;
+  display_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TipSettings {
+  id: string;
+  business_id: string;
+  enabled: boolean;
+  options: number[];
+  custom_allowed: boolean;
+  label: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Order {
   id: string;
   business_id: string;
@@ -120,6 +145,10 @@ export interface Order {
   notes: string | null;
   scheduled_for: string | null;
   whatsapp_message: string | null;
+  payment_method: PaymentMethodType | null;
+  payment_discount: number;
+  tip_amount: number;
+  tip_percent: number;
   created_at: string;
   updated_at: string;
 }
@@ -231,6 +260,8 @@ export interface CreateOrderInput {
   zoneId?: string | null;
   notes?: string | null;
   scheduledFor?: string | null;
+  paymentMethod?: PaymentMethodType | null;
+  tipPercent?: number;
 }
 
 export interface ProductDraftInput {

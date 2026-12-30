@@ -8,6 +8,7 @@ import type {
   Order,
   OrderItem,
   OrderStatus,
+  PaymentMethod,
   PaymentRequest,
   PaymentStatus,
   PaymentTransaction,
@@ -15,6 +16,7 @@ import type {
   Section,
   ShippingZone,
   StaffMember,
+  TipSettings,
 } from '../types';
 import type {
   DataStore,
@@ -45,6 +47,8 @@ interface LocalDb {
   order_items: OrderItem[];
   coupons: Coupon[];
   shipping_zones: ShippingZone[];
+  payment_methods: PaymentMethod[];
+  tip_settings: TipSettings[];
   staff_members: StaffMember[];
   analytics_events: AnalyticsEvent[];
   payment_requests: PaymentRequest[];
@@ -92,6 +96,8 @@ function seedDb(): LocalDb {
     order_items: orderItems,
     coupons,
     shipping_zones: zones,
+    payment_methods: [],
+    tip_settings: [],
     staff_members: staff,
     analytics_events: analytics,
     payment_requests: [],
@@ -119,6 +125,8 @@ function readDb(): LocalDb {
       order_items: parsed.order_items ?? [],
       coupons: parsed.coupons ?? [],
       shipping_zones: parsed.shipping_zones ?? [],
+      payment_methods: parsed.payment_methods ?? [],
+      tip_settings: parsed.tip_settings ?? [],
       staff_members: parsed.staff_members ?? [],
       analytics_events: parsed.analytics_events ?? [],
       payment_requests: parsed.payment_requests ?? [],
@@ -396,6 +404,69 @@ export const localStore: DataStore = {
     const db = readDb();
     db.shipping_zones = db.shipping_zones.filter((z) => z.id !== id);
     writeDb(db);
+  },
+
+  async listPaymentMethods(businessId) {
+    const db = readDb();
+    return clone(db.payment_methods.filter((m) => m.business_id === businessId).sort((a, b) => a.display_order - b.display_order));
+  },
+  async upsertPaymentMethod(input) {
+    const db = readDb();
+    const idx = db.payment_methods.findIndex((m) => m.business_id === input.business_id && m.method_type === input.method_type);
+    const now = new Date().toISOString();
+    if (idx >= 0) {
+      db.payment_methods[idx] = { ...db.payment_methods[idx], ...input, method_type: input.method_type as PaymentMethod['method_type'], updated_at: now };
+    } else {
+      const pm: PaymentMethod = {
+        id: makeId(),
+        business_id: input.business_id,
+        method_type: input.method_type as PaymentMethod['method_type'],
+        enabled: input.enabled,
+        discount_percent: input.discount_percent,
+        account_info: input.account_info,
+        display_order: input.display_order,
+        created_at: now,
+        updated_at: now,
+      };
+      db.payment_methods.push(pm);
+    }
+    writeDb(db);
+    const result = db.payment_methods.find((m) => m.business_id === input.business_id && m.method_type === input.method_type)!;
+    return clone(result);
+  },
+  async deletePaymentMethod(id) {
+    const db = readDb();
+    db.payment_methods = db.payment_methods.filter((m) => m.id !== id);
+    writeDb(db);
+  },
+
+  async getTipSettings(businessId) {
+    const db = readDb();
+    const ts = db.tip_settings.find((t) => t.business_id === businessId);
+    return ts ? clone(ts) : null;
+  },
+  async upsertTipSettings(input) {
+    const db = readDb();
+    const idx = db.tip_settings.findIndex((t) => t.business_id === input.business_id);
+    const now = new Date().toISOString();
+    if (idx >= 0) {
+      db.tip_settings[idx] = { ...db.tip_settings[idx], ...input, updated_at: now };
+    } else {
+      const ts: TipSettings = {
+        id: makeId(),
+        business_id: input.business_id,
+        enabled: input.enabled,
+        options: input.options,
+        custom_allowed: input.custom_allowed,
+        label: input.label,
+        created_at: now,
+        updated_at: now,
+      };
+      db.tip_settings.push(ts);
+    }
+    writeDb(db);
+    const result = db.tip_settings.find((t) => t.business_id === input.business_id)!;
+    return clone(result);
   },
 
   async listStaff(businessId) {

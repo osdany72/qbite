@@ -139,7 +139,7 @@ export function validateCoupon(
 }
 
 export type TotalsResult =
-  | { ok: true; subtotal: number; discount: number; delivery_cost: number; total: number }
+  | { ok: true; subtotal: number; discount: number; delivery_cost: number; total: number; payment_discount: number; tip_amount: number }
   | { ok: false; error: string };
 
 export function computeTotals(args: {
@@ -148,8 +148,10 @@ export function computeTotals(args: {
   fulfillment: 'pickup' | 'delivery';
   business: Pick<Business, 'delivery_cost' | 'delivery_min'>;
   zone?: Pick<ShippingZone, 'cost' | 'min_order' | 'is_active'> | null;
+  paymentDiscount?: number;
+  tipAmount?: number;
 }): TotalsResult {
-  const { subtotal, discount, fulfillment, business, zone } = args;
+  const { subtotal, discount, fulfillment, business, zone, paymentDiscount = 0, tipAmount = 0 } = args;
   let deliveryCost = 0;
   if (fulfillment === 'delivery') {
     if (zone) {
@@ -166,8 +168,8 @@ export function computeTotals(args: {
       deliveryCost = Number(business.delivery_cost) || 0;
     }
   }
-  const total = Math.max(0, round2(subtotal - discount + deliveryCost));
-  return { ok: true, subtotal: round2(subtotal), discount: round2(discount), delivery_cost: round2(deliveryCost), total };
+  const total = Math.max(0, round2(subtotal - discount - paymentDiscount + deliveryCost + tipAmount));
+  return { ok: true, subtotal: round2(subtotal), discount: round2(discount), delivery_cost: round2(deliveryCost), total, payment_discount: round2(paymentDiscount), tip_amount: round2(tipAmount) };
 }
 
 export const ORDER_STATUS_LABEL: Record<string, string> = {

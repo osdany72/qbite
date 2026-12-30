@@ -7,6 +7,7 @@ import type {
   OrderItem,
   OrderStatus,
   OrderWithItems,
+  PaymentMethod,
   PaymentRequest,
   PaymentStatus,
   PaymentTransaction,
@@ -14,6 +15,7 @@ import type {
   Section,
   ShippingZone,
   StaffMember,
+  TipSettings,
 } from './types';
 
 export type NewBusiness = Partial<Business> & { owner_id: string; name: string; slug: string };
@@ -84,6 +86,28 @@ export interface DataStore {
   listZones(businessId: string): Promise<ShippingZone[]>;
   createZone(input: NewZone): Promise<ShippingZone>;
   deleteZone(id: string): Promise<void>;
+
+  // payment methods
+  listPaymentMethods(businessId: string): Promise<PaymentMethod[]>;
+  upsertPaymentMethod(input: {
+    business_id: string;
+    method_type: string;
+    enabled: boolean;
+    discount_percent: number;
+    account_info: Record<string, unknown>;
+    display_order: number;
+  }): Promise<PaymentMethod>;
+  deletePaymentMethod(id: string): Promise<void>;
+
+  // tip settings
+  getTipSettings(businessId: string): Promise<TipSettings | null>;
+  upsertTipSettings(input: {
+    business_id: string;
+    enabled: boolean;
+    options: number[];
+    custom_allowed: boolean;
+    label: string;
+  }): Promise<TipSettings>;
 
   // staff
   listStaff(businessId: string): Promise<StaffMember[]>;

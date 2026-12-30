@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getStore } from '@/lib/data';
 import { couponDiscount, validateCoupon } from '@/lib/orders';
 import { can, effectivePlan } from '@/lib/plans';
+import { verifyOrigin } from '@/lib/csrf';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -21,6 +22,7 @@ function checkRate(ip: string, limit = 20): boolean {
 
 /** Valida un cupón desde el menú público (sin exponer la lista de cupones). */
 export async function POST(req: NextRequest) {
+  if (!verifyOrigin(req)) return NextResponse.json({ ok: false, error: 'Origen no permitido.' }, { status: 403 });
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
   if (!checkRate(ip)) return NextResponse.json({ ok: false, error: 'Demasiadas solicitudes. Espera un momento.' }, { status: 429 });
   const body = (await req.json().catch(() => null)) as { slug?: string; code?: string; subtotal?: number } | null;

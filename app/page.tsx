@@ -463,7 +463,7 @@ export default async function HomePage({
             <Link href="/login" className="hover:text-accent">Iniciar sesión</Link>
             <Link href="/legal/terminos" className="hover:text-accent">Términos</Link>
             <Link href="/legal/privacidad" className="hover:text-accent">Privacidad</Link>
-            <a href="mailto:hola@qbite.app" className="hover:text-accent">hola@qbite.app</a>
+            <a href="mailto:osd107272@gmail.com" className="hover:text-accent">osd107272@gmail.com</a>
             <a href="https://wa.me/5351390291?text=Hola%2C%20tengo%20una%20duda%20sobre%20Qbite" target="_blank" rel="noopener noreferrer" className="hover:text-accent">Soporte WhatsApp</a>
           </nav>
         </div>
