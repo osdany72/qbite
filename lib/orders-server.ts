@@ -9,6 +9,7 @@ import {
   validateCoupon,
   type PricedLine,
 } from './orders';
+import { getDemoPaymentMethods, getDemoTipSettings, isDemoBusiness } from './demo-config';
 import { can, effectivePlan } from './plans';
 import { isOpenNow, normalizePhone, round2, waLink } from './utils';
 
@@ -63,24 +64,32 @@ export async function createOrderFromPublic(
     couponId = coupon?.id ?? null;
   }
 
-  // Método de pago y descuento por método
-  const paymentMethod = input.paymentMethod ?? null;
+  // Método de pago y descuento por método (los demos usan métodos de ejemplo)
+  const isDemo = isDemoBusiness(business);
+  let paymentMethod = input.paymentMethod ?? null;
   let paymentDiscount = 0;
   if (paymentMethod) {
     try {
-      const methods = await store.listPaymentMethods(business.id);
+      const methods = isDemo
+        ? getDemoPaymentMethods(business.id, business.slug)
+        : await store.listPaymentMethods(business.id);
       const pm = methods.find((m) => m.method_type === paymentMethod && m.enabled);
-      if (pm && pm.discount_percent > 0) {
+      if (!pm) {
+        paymentMethod = null;
+      } else if (pm.discount_percent > 0) {
         paymentDiscount = round2((priced.subtotal * pm.discount_percent) / 100);
       }
     } catch {
-      // si falla, sin descuento por pago
+      // si falla, sin método ni descuento por pago
+      paymentMethod = null;
     }
   }
 
-  // Propina
+  // Propina (los demos tienen propina de ejemplo activada)
   const tipPercent = input.tipPercent ?? 0;
-  const tipSettings = await store.getTipSettings(business.id).catch(() => null);
+  const tipSettings = isDemo
+    ? getDemoTipSettings(business.id)
+    : await store.getTipSettings(business.id).catch(() => null);
   let tipAmount = 0;
   if (tipSettings?.enabled && tipPercent > 0) {
     tipAmount = round2((priced.subtotal * tipPercent) / 100);

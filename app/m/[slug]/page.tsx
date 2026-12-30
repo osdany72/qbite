@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { PublicMenu, type PublicMenuFeatures } from '@/components/menu/public-menu';
 import { getStore } from '@/lib/data';
 import { getDemoCover } from '@/lib/data/demo-catalog';
+import { getDemoPaymentMethods, getDemoTipSettings, isDemoBusiness } from '@/lib/demo-config';
 import { menuCssVars } from '@/lib/menu-themes';
 import { can, effectivePlan } from '@/lib/plans';
 import { isOpenNow } from '@/lib/utils';
@@ -62,26 +63,12 @@ export default async function PublicMenuPage({ params }: PageProps) {
     store.getTipSettings(business.id),
   ]);
 
-  // Menús demo: añadir métodos de pago de ejemplo para que se vean en el checkout
-  const isDemo = business.owner_id === '00000000-0000-4000-8000-000000000001';
-  const demoPaymentMethods = isDemo ? [
-    { id: 'demo-cash', business_id: business.id, method_type: 'cash' as const, enabled: true, discount_percent: 0, account_info: { instructions: 'Paga al recibir tu pedido' }, display_order: 0, created_at: '', updated_at: '' },
-    { id: 'demo-transfermovil', business_id: business.id, method_type: 'transfermovil' as const, enabled: true, discount_percent: 3, account_info: { phone: '+53 5123 4567', name: 'Demo Titular' }, display_order: 1, created_at: '', updated_at: '' },
-    { id: 'demo-paypal', business_id: business.id, method_type: 'paypal' as const, enabled: true, discount_percent: 0, account_info: { paypal_me_link: 'https://paypal.me/demo' }, display_order: 2, created_at: '', updated_at: '' },
-    { id: 'demo-custom', business_id: business.id, method_type: 'custom' as const, enabled: true, discount_percent: 5, account_info: { payment_url: 'https://example.com/pay', instructions: 'Paga por Bizum al +53 5123 4567' }, display_order: 3, created_at: '', updated_at: '' },
-  ] : [];
-  const finalPaymentMethods = isDemo ? demoPaymentMethods : paymentMethods.filter((m) => m.enabled);
-
-  const demoTipSettings = isDemo ? {
-    id: 'demo-tip',
-    business_id: business.id,
-    enabled: true,
-    options: [0, 5, 10, 15, 20],
-    custom_allowed: true,
-    label: '¿Deseas dejar propina?',
-    created_at: '',
-    updated_at: '',
-  } : tipSettings;
+  // Menús demo: métodos de pago y propina de ejemplo (distintos según el negocio)
+  const isDemo = isDemoBusiness(business);
+  const finalPaymentMethods = isDemo
+    ? getDemoPaymentMethods(business.id, business.slug)
+    : paymentMethods.filter((m) => m.enabled);
+  const finalTipSettings = isDemo ? getDemoTipSettings(business.id) : tipSettings;
 
   // Cupones vigentes que se muestran al cliente como promociones aplicables.
   const now = Date.now();
@@ -178,7 +165,7 @@ export default async function PublicMenuPage({ params }: PageProps) {
         features={features}
         coupons={publicCoupons}
         paymentMethods={finalPaymentMethods}
-        tipSettings={demoTipSettings}
+        tipSettings={finalTipSettings}
         isDemo={isDemo}
       />
     </div>

@@ -12,6 +12,7 @@ import { getStore } from '@/lib/data';
 import { getBusinessBySlugHelper, makeProduct } from './helpers';
 import type { Coupon, Product } from '@/lib/types';
 import { isOpenNow, round2, waLink } from '@/lib/utils';
+import { DEMO_OWNER_ID } from '@/lib/demo-config';
 
 const burger: Product = makeProduct({
   id: 'p-burger',
@@ -522,5 +523,68 @@ describe('createOrderFromPublic con el store local (flujo completo)', () => {
       new Date('2026-06-10T15:00:00Z')
     );
     expect(open.ok).toBe(true);
+  });
+
+  it('menú demo: aplica descuento del método demo y propina, y lo guarda en el pedido', async () => {
+    // El negocio demo de producción tiene owner_id = DEMO_OWNER_ID; aquí lo simulamos
+    // sobre el store local para probar la misma lógica del servidor.
+    const demoStore = new Proxy(store, {
+      get(target, prop, receiver) {
+        if (prop === 'getBusinessBySlug') {
+          return async (slug: string) => {
+            const b = await target.getBusinessBySlug(slug);
+            return b ? { ...b, owner_id: DEMO_OWNER_ID } : b;
+          };
+        }
+        const value = Reflect.get(target, prop, receiver);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    const res = await createOrderFromPublic(
+      demoStore,
+      {
+        slug: 'demo',
+        customer: { name: 'Ana López', phone: '+53 5555 1234' },
+        items: [
+          {
+            productId: 'prod-clasica',
+            quantity: 2,
+            variant: 'Doble',
+            options: [{ group: 'Término de la carne', choice: 'Al punto' }],
+            extras: ['Queso extra'],
+          },
+        ],
+        fulfillment: 'pickup',
+        paymentMethod: 'transfermovil',
+        tipPercent: 10,
+      },
+      now
+    );
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    // Subtotal 18; Transfermóvil demo -3% = 0.54; propina 10% = 1.80; total = 19.26
+    expect(res.order.subtotal).toBe(18);
+    expect(res.order.payment_method).toBe('transfermovil');
+    expect(res.order.payment_discount).toBe(0.54);
+    expect(res.order.tip_amount).toBe(1.8);
+    expect(res.order.tip_percent).toBe(10);
+    expect(res.order.total).toBe(19.26);
+
+    // Un método que no está entre los del demo se ignora (no se guarda)
+    const unknown = await createOrderFromPublic(
+      demoStore,
+      {
+        slug: 'demo',
+        customer: { name: 'Luis', phone: '5550001111' },
+        items: [{ productId: 'prod-refresco', quantity: 1 }],
+        paymentMethod: 'stripe',
+      },
+      now
+    );
+    expect(unknown.ok).toBe(true);
+    if (unknown.ok) {
+      expect(unknown.order.payment_method).toBeNull();
+      expect(unknown.order.payment_discount).toBe(0);
+    }
   });
 });
