@@ -97,6 +97,35 @@ export function MenuEditor({ plan, limits, menus, sections, products, currency, 
   const [confirm, setConfirm] = React.useState<ConfirmState | null>(null);
   const [busy, setBusy] = React.useState(false);
 
+  // Reseña de Qbite por parte del dueño
+  const [reviewRating, setReviewRating] = React.useState<number>(0);
+  const [reviewComment, setReviewComment] = React.useState('');
+  const [reviewBusy, setReviewBusy] = React.useState(false);
+  const [reviewMsg, setReviewMsg] = React.useState<string | null>(null);
+  async function submitReview() {
+    if (reviewRating < 0.5) { setReviewMsg('Selecciona al menos 1 estrella.'); return; }
+    setReviewBusy(true);
+    setReviewMsg(null);
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rating: reviewRating, comment: reviewComment }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.ok) {
+        setReviewMsg((data && data.error) || 'No se pudo enviar tu reseña.');
+      } else {
+        setReviewMsg('¡Gracias por tu reseña!');
+        setReviewComment('');
+      }
+    } catch {
+      setReviewMsg('Error de conexión.');
+    } finally {
+      setReviewBusy(false);
+    }
+  }
+
   function refresh() {
     router.refresh();
   }
@@ -590,6 +619,75 @@ export function MenuEditor({ plan, limits, menus, sections, products, currency, 
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Califícanos */}
+      <section className="mt-8 rounded-2xl border border-line bg-card p-5" data-testid="review-qbite">
+        <h2 className="font-display text-xl tracking-tight text-ink">Califícanos</h2>
+        <p className="mt-1 text-sm text-ink-2">¿Qué te parece Qbite? Tu opinión nos ayuda a mejorar.</p>
+        <div className="mt-3 flex items-center gap-1" role="radiogroup" aria-label="Calificación">
+          {[1, 2, 3, 4, 5].map((i) => {
+            const value = i;
+            const half = i - 0.5;
+            const fullFilled = reviewRating >= value;
+            const halfFilled = reviewRating === half;
+            return (
+              <div key={i} className="relative h-9 w-9 select-none">
+                <button
+                  type="button"
+                  onClick={() => setReviewRating(half)}
+                  aria-label={`${half} estrellas`}
+                  className="absolute inset-y-0 left-0 z-10 w-1/2 cursor-pointer"
+                  data-testid={`star-half-${half}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setReviewRating(value)}
+                  aria-label={`${value} estrellas`}
+                  className="absolute inset-y-0 right-0 z-10 w-1/2 cursor-pointer"
+                  data-testid={`star-full-${value}`}
+                />
+                <span className="pointer-events-none absolute inset-0 grid place-items-center text-2xl" style={{ color: 'var(--m-border)' }}>
+                  ☆
+                </span>
+                {(fullFilled || halfFilled) && (
+                  <span
+                    className="pointer-events-none absolute inset-y-0 left-0 grid place-items-center text-2xl"
+                    style={{
+                      width: fullFilled ? '100%' : '50%',
+                      color: '#F2B45C',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    ★
+                  </span>
+                )}
+              </div>
+            );
+          })}
+          <span className="ml-2 text-sm font-bold text-ink">{reviewRating > 0 ? `${reviewRating} / 5` : ''}</span>
+        </div>
+        <textarea
+          value={reviewComment}
+          onChange={(e) => setReviewComment(e.target.value)}
+          rows={3}
+          maxLength={500}
+          placeholder="Cuéntanos tu experiencia (opcional)"
+          className="mt-3 w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm"
+          data-testid="review-comment"
+        />
+        <div className="mt-3 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={submitReview}
+            disabled={reviewBusy || reviewRating < 0.5}
+            className="rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+            data-testid="review-submit"
+          >
+            {reviewBusy ? 'Enviando…' : 'Enviar reseña'}
+          </button>
+          {reviewMsg && <p className="text-sm text-ink-2">{reviewMsg}</p>}
+        </div>
+      </section>
     </div>
   );
 }

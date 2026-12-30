@@ -111,6 +111,31 @@ export default async function HomePage({
   // Detección opcional de país (Vercel inyecta x-vercel-ip-country en el request).
   // El precio de referencia siempre se muestra en USD; el cobro real es en USD vía AllPays.
   void searchParams;
+
+  let reviews: Array<{ id: string; rating: number; comment: string | null; created_at: string }> = [];
+  try {
+    const { isSupabaseConfigured } = await import('@/lib/env');
+    if (isSupabaseConfigured()) {
+      const { adminClient } = await import('@/lib/supabase/admin');
+      const admin = adminClient();
+      const { data } = await admin
+        .from('reviews')
+        .select('id, rating, comment, created_at')
+        .not('comment', 'is', null)
+        .order('rating', { ascending: false })
+        .order('created_at', { ascending: false })
+        .limit(6);
+      reviews = (data ?? []).filter((r: { comment?: string | null }) => (r.comment ?? '').trim().length > 0);
+    }
+  } catch {
+    reviews = [];
+  }
+
+  const avgRating =
+    reviews.length > 0
+      ? reviews.reduce((s, r) => s + Number(r.rating), 0) / reviews.length
+      : 0;
+
   return (
     <div className="min-h-screen bg-paper">
       <SiteHeader />
@@ -444,6 +469,48 @@ export default async function HomePage({
           </div>
         </section>
       </main>
+
+      {reviews.length > 0 && (
+        <section className="border-t border-line bg-card/50">
+          <div className="mx-auto max-w-6xl px-5 py-14 lg:py-16">
+            <div className="max-w-2xl">
+              <p className="section-label">Lo que dicen nuestros clientes</p>
+              <h2 className="mt-3 font-display text-3xl tracking-[-0.03em] text-ink lg:text-4xl">
+                Esto es lo que los clientes piensan de Qbite.
+              </h2>
+              <p className="mt-3 text-ink-2">
+                Valoración media: <strong className="text-ink">{avgRating.toFixed(1)} / 5</strong> · {reviews.length} reseñas reales de dueños de negocio.
+              </p>
+            </div>
+            <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {reviews.map((r) => (
+                <div key={r.id} className="rounded-[24px] border border-line bg-card p-6">
+                  <div className="flex items-center gap-1 text-xl" aria-label={`${r.rating} de 5`}>
+                    {[1, 2, 3, 4, 5].map((i) => {
+                      const full = r.rating >= i;
+                      const half = r.rating === i - 0.5;
+                      return (
+                        <span key={i} className="relative inline-block w-5" style={{ color: '#F2B45C' }}>
+                          <span style={{ color: 'var(--m-border)' }}>☆</span>
+                          {(full || half) && (
+                            <span
+                              className="absolute inset-y-0 left-0 overflow-hidden"
+                              style={{ width: full ? '100%' : '50%' }}
+                            >
+                              ★
+                            </span>
+                          )}
+                        </span>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-3 text-[15px] leading-relaxed text-ink-2">“{r.comment}”</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <footer className="relative border-t border-line bg-card/60">
         <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />

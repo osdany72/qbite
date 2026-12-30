@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   CreditCard,
+  Gift,
   LayoutDashboard,
   QrCode,
   ReceiptText,
@@ -19,6 +20,7 @@ const ITEMS = [
   { href: '/dashboard/orders', label: 'Pedidos', icon: ReceiptText },
   { href: '/dashboard/qr', label: 'QR y link', icon: QrCode },
   { href: '/dashboard/crecimiento', label: 'Crecimiento', icon: TrendingUp },
+  { href: '/dashboard/referidos', label: 'Referidos', icon: Gift },
   { href: '/dashboard/plan', label: 'Plan', icon: CreditCard },
   { href: '/dashboard/settings', label: 'Ajustes', icon: Settings },
 ];

@@ -428,7 +428,13 @@ async function applyPaidPlan(
       reminder_3d_sent: false,
       reminder_1d_sent: false,
     });
-    return true;
+    try {
+       const { creditReferralIfNeeded } = await import('./referrals');
+       await creditReferralIfNeeded(business.owner_id);
+     } catch (refErr) {
+       console.error('[referrals] credit hook failed', refErr);
+     }
+     return true;
   } catch (err) {
     // Si falla la actualización del negocio, devolvemos la solicitud a su estado anterior
     // para que el reintento de AllPays pueda aplicar el plan (el pago ya está registrado).

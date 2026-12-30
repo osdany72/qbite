@@ -464,7 +464,7 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
   const [checkoutError, setCheckoutError] = React.useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = React.useState<string | null>(null);
   const [tipPercent, setTipPercent] = React.useState<number>(0);
-  const [tipCustom, setTipCustom] = React.useState('');
+
 
   React.useEffect(() => {
     setMinScheduled(toLocalInputValue(new Date(Date.now() + 10 * 60 * 1000)));
@@ -559,30 +559,7 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
     setCouponError(null);
   }
 
-  function couponText(c: PublicCoupon) {
-    return c.type === 'percentage'
-      ? `${c.value}% de descuento en tu pedido`
-      : `${money(c.value, cur)} de descuento en tu pedido`;
-  }
-
-  async function quickApplyCoupon(c: PublicCoupon) {
-    setCouponInput(c.code);
-    try {
-      await navigator.clipboard?.writeText(c.code);
-    } catch {
-      // portapapeles no disponible: el código queda escrito en el checkout
-    }
-    if (cart.length === 0) {
-      toast.success(`Cupón ${c.code} copiado. Se aplicará al finalizar tu pedido.`);
-      return;
-    }
-    await applyCoupon(c.code);
-  }
-
-  const activeCoupons = React.useMemo(
-    () => (features.coupons ? coupons.filter((c) => c && c.code && c.value > 0) : []),
-    [features.coupons, coupons]
-  );
+  // Los cupones se aplican manualmente en el checkout (el dueño los distribuye).
 
   async function submitOrder(e: React.FormEvent) {
     e.preventDefault();
@@ -825,41 +802,8 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
         )}
       </header>
 
-      {/* CUPONES DISPONIBLES */}
-      {activeCoupons.length > 0 && (
-        <section className="mx-auto max-w-5xl px-4 pt-4" aria-label="Cupones disponibles" data-testid="coupons-strip">
-          <div className="menu-scroll flex items-stretch gap-2.5 overflow-x-auto pb-1.5">
-            {activeCoupons.map((c) => {
-              const applied = coupon?.code === c.code;
-              return (
-                <div
-                  key={c.id}
-                  className="flex shrink-0 items-center gap-2.5 rounded-2xl border border-dashed px-3.5 py-2.5"
-                  style={{ borderColor: 'var(--m-accent)', background: 'var(--m-accent-soft)' }}
-                  data-testid={`coupon-chip-${c.code}`}
-                >
-                  <TicketPercent className="h-4 w-4 shrink-0" style={{ color: 'var(--m-accent-strong)' }} aria-hidden />
-                  <div className="leading-tight">
-                    <p className="text-[13px] font-black tracking-wide" style={{ color: 'var(--m-accent-strong)' }}>
-                      {c.code}
-                    </p>
-                    <p className="m-muted text-[11px] font-semibold">{couponText(c)}</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="m-chip ml-1 shrink-0"
-                    style={{ color: 'var(--m-accent-strong)', borderColor: 'var(--m-accent)' }}
-                    onClick={() => quickApplyCoupon(c)}
-                    data-testid={`use-coupon-${c.code}`}
-                  >
-                    {applied ? 'Aplicado' : 'Usar cupón'}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      {/* Los cupones no se muestran al entrar al menú: el dueño los distribuye
+          (WhatsApp, redes, impreso) y el cliente los aplica en el checkout. */}
 
       {/* NAV DE SECCIONES */}
       {(visibleSections.length > 0 || featured.length > 0) && (
@@ -1767,33 +1711,47 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
                 {tipSettings?.enabled && (
                   <div>
                     <h3 className="mb-2 text-sm font-extrabold uppercase tracking-wide">{tipSettings.label || '¿Deseas dejar propina?'}</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {(tipSettings.options || [0, 5, 10, 15, 20]).map((opt) => (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => { setTipPercent(opt); setTipCustom(''); }}
-                          className={cn('rounded-full border px-4 py-2 text-sm font-bold transition-colors', tipPercent === opt && 'ring-2')}
-                          style={tipPercent === opt ? { borderColor: 'var(--m-accent)', backgroundColor: 'var(--m-accent-soft)', color: 'var(--m-accent-strong)' } : { borderColor: 'var(--m-border)' }}
-                          data-testid={`tip-${opt}`}
-                        >
-                          {opt === 0 ? 'Sin propina' : `${opt}%`}
-                        </button>
-                      ))}
-                      {tipSettings.custom_allowed && (
-                        <div className="flex items-center gap-1">
-                          <input
-                            type="number"
-                            min="0"
-                            max="100"
-                            value={tipCustom}
-                            onChange={(e) => { setTipCustom(e.target.value); const v = Number(e.target.value); if (v >= 0 && v <= 100) setTipPercent(v); }}
-                            placeholder="%"
-                            className="m-input w-16 text-center text-sm"
-                            data-testid="tip-custom"
-                          />
-                          <span className="text-xs font-bold">%</span>
-                        </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setTipPercent((p) => Math.max(0, p - 5))}
+                        disabled={tipPercent <= 0}
+                        className="grid h-10 w-10 shrink-0 place-items-center rounded-full border text-lg font-black transition-colors disabled:opacity-40"
+                        style={{ borderColor: 'var(--m-border)' }}
+                        aria-label="Disminuir propina"
+                        data-testid="tip-dec"
+                      >
+                        −
+                      </button>
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="5"
+                        value={tipPercent}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          if (Number.isNaN(v)) { setTipPercent(0); return; }
+                          const snapped = Math.round(v / 5) * 5;
+                          setTipPercent(Math.min(100, Math.max(0, snapped)));
+                        }}
+                        className="m-input w-20 text-center text-sm"
+                        data-testid="tip-input"
+                      />
+                      <span className="text-xs font-bold">%</span>
+                      <button
+                        type="button"
+                        onClick={() => setTipPercent((p) => Math.min(100, p + 5))}
+                        disabled={tipPercent >= 100}
+                        className="grid h-10 w-10 shrink-0 place-items-center rounded-full border text-lg font-black transition-colors disabled:opacity-40"
+                        style={{ borderColor: 'var(--m-border)' }}
+                        aria-label="Aumentar propina"
+                        data-testid="tip-inc"
+                      >
+                        +
+                      </button>
+                      {tipPercent === 0 && (
+                        <span className="m-muted text-xs">Sin propina</span>
                       )}
                     </div>
                     {tipPercent > 0 && (

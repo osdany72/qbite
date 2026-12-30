@@ -129,6 +129,17 @@ export interface TipSettings {
   updated_at: string;
 }
 
+export interface Review {
+  id: string;
+  user_id: string;
+  business_id: string | null;
+  rating: number;
+  comment: string | null;
+  featured: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Order {
   id: string;
   business_id: string;

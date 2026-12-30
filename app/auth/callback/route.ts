@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
+import { cookies } from 'next/headers';
 import { isLocalMode } from '@/lib/auth';
 import { createServerSupabase } from '@/lib/supabase/server';
+import { captureReferral } from '@/lib/referrals';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,13 +20,31 @@ export async function GET(req: Request) {
 
   try {
     const supabase = await createServerSupabase();
+    let userId: string | null = null;
     if (code) {
-      const { error } = await supabase.auth.exchangeCodeForSession(code);
-      if (!error) return NextResponse.redirect(new URL(next, url.origin));
+      const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+      if (error) throw error;
+      userId = data.user?.id ?? null;
     } else if (tokenHash && type) {
-      const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
-      if (!error) return NextResponse.redirect(new URL(next, url.origin));
+      const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+      if (error) throw error;
+      userId = data.user?.id ?? null;
+    } else {
+      return NextResponse.redirect(new URL('/login?error=auth', url.origin));
     }
+
+    try {
+      const cookieStore = await cookies();
+      const refCode = cookieStore.get('qbite_ref')?.value || url.searchParams.get('ref');
+      if (refCode && userId) {
+        await captureReferral(refCode, userId);
+      }
+      cookieStore.delete('qbite_ref');
+    } catch (refErr) {
+      console.error('[auth/callback] referral capture failed', refErr);
+    }
+
+    return NextResponse.redirect(new URL(next, url.origin));
   } catch (err) {
     console.error('[auth/callback] failed', err);
   }
