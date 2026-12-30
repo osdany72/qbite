@@ -13,8 +13,24 @@ const TYPES: Record<string, string> = {
   'image/webp': 'webp',
 };
 
+const rateMap = new Map<string, { count: number; reset: number }>();
+function checkRate(ip: string, limit = 10): boolean {
+  const now = Date.now();
+  const entry = rateMap.get(ip);
+  if (!entry || now > entry.reset) {
+    rateMap.set(ip, { count: 1, reset: now + 60_000 });
+    return true;
+  }
+  if (entry.count >= limit) return false;
+  entry.count++;
+  return true;
+}
+
 /** Sube una imagen (producto/logo) al bucket menu-images de Supabase Storage. */
 export async function POST(req: NextRequest) {
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  if (!checkRate(ip)) return NextResponse.json({ ok: false, error: 'Demasiadas solicitudes. Espera un momento.' }, { status: 429 });
+
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
 

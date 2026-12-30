@@ -189,15 +189,26 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
 
   const storageKey = `qbite_cart_${business.slug}`;
 
-  // Analítica de visita (una vez por apertura de página).
+  // Analítica de visita (una vez por apertura de página). Se genera un visitorId
+  // anónimo en localStorage para contar visitantes únicos (no datos personales).
   React.useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
+        let vid = '';
+        try {
+          vid = localStorage.getItem('qbite_vid') || '';
+          if (!vid) {
+            vid = (crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)) + Date.now().toString(36);
+            localStorage.setItem('qbite_vid', vid);
+          }
+        } catch {
+          // storage bloqueado: sin visitorId
+        }
         await fetch('/api/analytics', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ slug: business.slug, event: 'menu_view' }),
+          body: JSON.stringify({ slug: business.slug, event: 'menu_view', visitorId: vid || undefined }),
         });
       } catch {
         if (!cancelled) {
@@ -644,11 +655,13 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
 
   function trackWhatsAppClick() {
     try {
+      let vid = '';
+      try { vid = localStorage.getItem('qbite_vid') || ''; } catch { /* ignore */ }
       fetch('/api/analytics', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         keepalive: true,
-        body: JSON.stringify({ slug: business.slug, event: 'whatsapp_click' }),
+        body: JSON.stringify({ slug: business.slug, event: 'whatsapp_click', visitorId: vid || undefined }),
       }).catch(() => undefined);
     } catch {
       // ignore

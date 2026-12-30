@@ -8,6 +8,20 @@ import type { CreateOrderInput } from '@/lib/types';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+// Rate limiting simple en memoria (por IP, 30 req/min para POST).
+const rateMap = new Map<string, { count: number; reset: number }>();
+function checkRate(ip: string, limit = 30): boolean {
+  const now = Date.now();
+  const entry = rateMap.get(ip);
+  if (!entry || now > entry.reset) {
+    rateMap.set(ip, { count: 1, reset: now + 60_000 });
+    return true;
+  }
+  if (entry.count >= limit) return false;
+  entry.count++;
+  return true;
+}
+
 function historySince(business: Parameters<typeof effectivePlan>[0], plan: ReturnType<typeof effectivePlan>) {
   const days = historyDays(plan);
   if (days === null) return null;
@@ -45,6 +59,9 @@ export async function GET(req: NextRequest) {
 
 /** Crear pedido desde el menú público. Público (sin sesión), valida todo en el servidor. */
 export async function POST(req: NextRequest) {
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  if (!checkRate(ip, 20)) return NextResponse.json({ ok: false, error: 'Demasiadas solicitudes. Espera un momento.' }, { status: 429 });
+
   const body = (await req.json().catch(() => null)) as CreateOrderInput | null;
   if (!body) return NextResponse.json({ ok: false, error: 'Revisa los datos de tu pedido.' }, { status: 400 });
 

@@ -6,8 +6,23 @@ import { can, effectivePlan } from '@/lib/plans';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const rateMap = new Map<string, { count: number; reset: number }>();
+function checkRate(ip: string, limit = 20): boolean {
+  const now = Date.now();
+  const entry = rateMap.get(ip);
+  if (!entry || now > entry.reset) {
+    rateMap.set(ip, { count: 1, reset: now + 60_000 });
+    return true;
+  }
+  if (entry.count >= limit) return false;
+  entry.count++;
+  return true;
+}
+
 /** Valida un cupón desde el menú público (sin exponer la lista de cupones). */
 export async function POST(req: NextRequest) {
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  if (!checkRate(ip)) return NextResponse.json({ ok: false, error: 'Demasiadas solicitudes. Espera un momento.' }, { status: 429 });
   const body = (await req.json().catch(() => null)) as { slug?: string; code?: string; subtotal?: number } | null;
   const slug = String(body?.slug ?? '').trim().toLowerCase();
   const code = String(body?.code ?? '').trim().toUpperCase().slice(0, 40);
