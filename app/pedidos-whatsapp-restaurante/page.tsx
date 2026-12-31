@@ -37,7 +37,7 @@ const FAQ = [
   },
   {
     q: '¿Puedo pedir propina o dar descuentos?',
-    a: 'Sí. Activa propinas sugeridas (por ejemplo 5 %, 10 %, 15 % o 20 %) o un monto libre, y configura un descuento por método de pago para incentivar el pago por adelantado. También puedes crear cupones desde el panel.',
+    a: 'Sí. El cliente puede dejar propina en el checkout (0 % por defecto, en múltiplos de 5), configuras un descuento por método de pago y puedes crear cupones desde el panel.',
   },
 ];
 

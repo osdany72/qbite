@@ -426,7 +426,7 @@ export default async function HomePage({
               <PricingCards compact />
             </div>
             <p className="mt-6 text-center text-sm text-muted">
-              Cobro en USD procesado por AllPays. ¿Estás fuera de la zona USD? Mostramos la referencia en USD y tu banco o AllPays aplica la conversión del día.
+              Cobro en USD procesado por AllPays.
             </p>
           </div>
         </section>
@@ -504,7 +504,7 @@ export default async function HomePage({
                 Esto es lo que los clientes piensan de Qbite.
               </h2>
               <p className="mt-3 text-ink-2">
-                Valoración media: <strong className="text-ink">{avgRating.toFixed(1)} / 5</strong> · {reviews.length} reseñas reales de dueños de negocio.
+                <strong className="text-ink">{avgRating.toFixed(1)} / 5</strong> · {reviews.length} {reviews.length === 1 ? 'reseña' : 'reseñas'}
               </p>
             </div>
             <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">

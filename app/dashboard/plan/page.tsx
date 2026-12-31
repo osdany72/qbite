@@ -153,7 +153,7 @@ export default async function PlanPage({
           <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
             {business.lifetime && realPlan !== 'free'
-              ? 'Tienes acceso de por vida. Puedes cambiar de plan si algún día necesitas más funciones, pero no es obligatorio.'
+              ? 'Tienes acceso de por vida.'
               : 'Cuando tu plan vence, tu cuenta pasa al plan Free sin borrar tu menú, productos ni pedidos. Al renovar todo vuelve al instante.'}
           </p>
         </div>

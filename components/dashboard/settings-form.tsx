@@ -428,7 +428,7 @@ export function SettingsForm({
             <div>
               <Label htmlFor="s-close">Hora de cierre</Label>
               <Input id="s-close" type="time" value={form.close_time} onChange={(e) => set('close_time', e.target.value)} disabled={!form.hours_enabled} />
-              <p className="mt-1.5 hint">Si cierras después de medianoche, pon una hora menor que la de apertura (ej. 09:00 a 02:00).</p>
+              <p className="mt-1.5 hint">Cierre después de medianoche: hora menor que la apertura.</p>
             </div>
             <div className="sm:col-span-2">
               <Label htmlFor="s-tz">Zona horaria</Label>

@@ -1235,7 +1235,7 @@ export function PublicMenu({ business, heroImage, sections, products, zones, fea
                 {activeProduct.extras.length > 0 && (
                   <fieldset>
                     <legend className="mb-2 text-sm font-extrabold">
-                      Extras <span className="m-muted ml-1 text-xs font-semibold">(opcional, puedes elegir varios)</span>
+                      Extras
                     </legend>
                     <div className="space-y-2">
                       {activeProduct.extras.map((e) => {

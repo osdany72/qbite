@@ -12,7 +12,7 @@ const ENTRIES = [
     date: '30 de diciembre de 2026',
     title: 'Reseñas, referidos y mejoras de checkout',
     items: [
-      'Sistema de reseñas: los dueños pueden calificar Qbite (1 a 5 estrellas, con medias) y dejar un comentario. Las reseñas aparecen en la landing.',
+      'Sistema de reseñas: los dueños pueden calificar Qbite (1 a 5 estrellas) y dejar un comentario. Las reseñas aparecen en la landing.',
       'Programa de referidos: cada usuario tiene un enlace único; al referir a alguien que pague un plan, ambos reciben 1 mes gratis.',
       'Propina en el checkout ahora se ajusta en múltiplos de 5 (por defecto 0), con botones −/+.',
       'Los cupones ya no se muestran al entrar al menú; el dueño los distribuye y el cliente los aplica en el checkout.',

@@ -127,7 +127,7 @@ export function PaymentMethodsSettings({ business, initialMethods, initialTipSet
         <h2 className="text-lg font-bold">Métodos de pago</h2>
       </div>
       <p className="text-sm text-muted">
-        Elige qué métodos de pago quieres ofrecer a tus clientes. No necesitas crear cuentas nuevas — solo pega los links o números que ya tengas.
+        Activa los métodos que aceptas y pega tus datos de cobro.
       </p>
 
       <div className="space-y-3">
@@ -183,31 +183,14 @@ export function PaymentMethodsSettings({ business, initialMethods, initialTipSet
           />
         </div>
         {tip?.enabled && (
-          <div className="mt-3 space-y-2">
-            <Label className="text-xs">Opciones de % (separadas por coma)</Label>
+          <div className="mt-3">
+            <Label className="text-xs">Texto del botón</Label>
             <Input
-              value={(tip.options || []).join(', ')}
-              onChange={(e) => {
-                const opts = e.target.value.split(',').map((s) => Number(s.trim())).filter((n) => !isNaN(n) && n >= 0);
-                setTip((prev) => prev ? { ...prev, options: opts } : null);
-              }}
-              placeholder="0, 5, 10, 15, 20"
+              value={tip?.label ?? '¿Deseas dejar propina?'}
+              onChange={(e) => setTip((prev) => prev ? { ...prev, label: e.target.value } : null)}
+              placeholder="¿Deseas dejar propina?"
             />
-            <div className="flex items-center gap-2">
-              <Switch
-                checked={tip?.custom_allowed ?? true}
-                onCheckedChange={(v) => setTip((prev) => prev ? { ...prev, custom_allowed: v } : null)}
-              />
-              <Label className="text-xs">Permitir % personalizado</Label>
-            </div>
-            <div>
-              <Label className="text-xs">Texto del botón</Label>
-              <Input
-                value={tip?.label ?? '¿Deseas dejar propina?'}
-                onChange={(e) => setTip((prev) => prev ? { ...prev, label: e.target.value } : null)}
-                placeholder="¿Deseas dejar propina?"
-              />
-            </div>
+            <p className="mt-1.5 text-xs text-muted">El cliente empieza en 0 % y ajusta en múltiplos de 5.</p>
           </div>
         )}
       </div>
