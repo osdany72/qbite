@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
 import { ThemeProvider } from '@/components/theme-provider';
+import { CookieBanner } from '@/components/cookie-banner';
 import { appUrl } from '@/lib/env';
 import './globals.css';
 
@@ -34,8 +35,9 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'es_ES',
     siteName: 'Qbite',
+    images: [{ url: '/screenshots/menu-demo-mobile.png', width: 1080, height: 1920, alt: 'Menú digital de Qbite' }],
   },
-  twitter: { card: 'summary_large_image' },
+  twitter: { card: 'summary_large_image', images: ['/screenshots/menu-demo-mobile.png'] },
 };
 
 export const viewport: Viewport = {
@@ -57,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen bg-paper text-ink antialiased">
         <ThemeProvider>{children}</ThemeProvider>
+        <CookieBanner />
       </body>
     </html>
   );

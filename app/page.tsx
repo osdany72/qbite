@@ -136,8 +136,33 @@ export default async function HomePage({
       ? reviews.reduce((s, r) => s + Number(r.rating), 0) / reviews.length
       : 0;
 
+  const websiteJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Qbite',
+    url: 'https://qbite.qbitehq.workers.dev',
+    description: 'Menú digital con pedidos por WhatsApp para restaurantes y negocios de comida.',
+    inLanguage: 'es',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: 'https://qbite.qbitehq.workers.dev/guias?q={search_term_string}',
+      'query-input': 'required name=search_term_string',
+    },
+  };
+  const orgJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Qbite',
+    url: 'https://qbite.qbitehq.workers.dev',
+    logo: 'https://qbite.qbitehq.workers.dev/icon.svg',
+    email: 'osd107272@gmail.com',
+    sameAs: ['https://github.com/osdany72/qbite'],
+  };
+
   return (
     <div className="min-h-screen bg-paper">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
       <SiteHeader />
 
       <main>

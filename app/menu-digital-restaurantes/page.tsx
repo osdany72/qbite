@@ -128,7 +128,10 @@ export const metadata: Metadata = {
     'menú digital Cuba',
     'software para restaurantes',
   ],
-  alternates: { canonical: '/menu-digital-restaurantes' },
+  alternates: {
+    canonical: '/menu-digital-restaurantes',
+    languages: { es: '/menu-digital-restaurantes', en: '/digital-menu-restaurants' },
+  },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,

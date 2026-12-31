@@ -128,7 +128,10 @@ export const metadata: Metadata = {
     'no commission restaurant menu',
     'online menu SaaS',
   ],
-  alternates: { canonical: '/digital-menu-restaurants' },
+  alternates: {
+    canonical: '/digital-menu-restaurants',
+    languages: { es: '/menu-digital-restaurantes', en: '/digital-menu-restaurants' },
+  },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
